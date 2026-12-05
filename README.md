@@ -2,6 +2,13 @@
 
 myITS-v2 is a Go terminal application for demonstrating student and lecturer workflows with fictional academic data. The initial version provides the command prompt.
 
+## Team members
+
+| NRP        | Name                        |
+| :--------: | --------------------------- |
+| 5025251154 | Boy Steven Benaya Aritonang |
+| 5025251136 | Yudhistira Eka Pratama      |
+
 ## Run locally
 
 Install Go 1.25 or newer, then run this command from the repository root.
