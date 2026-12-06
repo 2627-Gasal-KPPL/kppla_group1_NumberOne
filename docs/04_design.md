@@ -6,26 +6,26 @@ This document specifies the Sprint 1 CLI design, shared sample data, in-process 
 
 | Command | Arguments | Allowed Roles | What it does | Example |
 | --- | --- | --- | --- | --- |
-| `login` | `<demo-user>` | Signed-out | Prompts for passphrase, verifies demo account, and shows role menu. | `login yep.py` |
+| `login` | `<demo-user>` | Signed-out | Prompts for passphrase, verifies demo account, and shows role menu. | `login demo-student` |
 | `logout` | None | Student, Lecturer | Clears signed-in account, selection, FRS draft, and Classroom verification. | `logout` |
 | `home` | None | Student | Displays student profile (name, NRP, program, semester) and available commands. | `home` |
 | `frs catalog` | None | Student | Lists all courses, credits, and available/closed class sections. | `frs catalog` |
-| `frs select` | `<code...>` | Student | Replaces current course selection and marks any previous draft stale. | `frs select EF234307 EF234302` |
+| `frs select` | `<code...>` | Student | Replaces the selection and marks an existing draft stale when the ordered list changes. | `frs select EF234307 EF234302` |
 | `frs plan` | None | Student | Generates a conflict-free FRS draft from the current selection. | `frs plan` |
 | `schedule` | `[draft]` | Student | Shows enrolled timetable (`schedule`) or proposed FRS draft (`schedule draft`). | `schedule draft` |
 
 ### Command Output Examples and Error Behavior
 
-All protected commands reject signed-out users with `Please sign in first: login <demo-user>` and unauthorized roles with `Command available to students only.`
+Student-only commands reject signed-out users with `Please sign in first: login <demo-user>` and signed-in lecturers with `Command available to students only.`
 
 - **`login <demo-user>`**
-  - *Success*: Prompts `Passphrase: `, prints `Signed in as Yudhistira Eka Pratama (student).` and the role menu.
+  - *Success*: Prompts `Passphrase: `, prints `Signed in as Student Demo (student).` and the role menu.
   - *Error*: Unknown user or wrong passphrase prints `Invalid credentials.` and keeps the user signed out. Missing argument prints `Usage: login <demo-user>`. When already signed in, prints `Already signed in as <username>. Run logout first.`
 - **`logout`**
   - *Success*: Prints `Signed out.` and resets session state.
   - *Error*: When signed out, prints `You are not signed in.`
 - **`home`**
-  - *Success*: Prints student name, ID, study program, current semester, and student commands (e.g., `Yudhistira Eka Pratama (5025251136) - Informatics, Semester 3`).
+  - *Success*: Prints student name, ID, study program, current semester, and student commands (e.g., `Student Demo (0000000001) - Informatics, Semester 3`).
   - *Error*: Returns the standard signed-out or role error.
 - **`frs catalog`**
   - *Success*: Prints each course (`EF234307 - Konsep Pengembangan Perangkat Lunak (2 SKS)`) and its sections (e.g., `EF234307-A | Monday 12:30-14:10 | IF-105 | OPEN`).
@@ -42,26 +42,26 @@ All protected commands reject signed-out users with `Please sign in first: login
 
 ## Data Storage
 
-Bundled sample data is loaded from `data/sample.json` at startup. Accounts, courses, class sections, and the enrolled timetable are linked using stable codes (`username`, `course_code`, `section_code`).
+Bundled sample data is loaded from `data/sample.json` at startup. Accounts, courses, class sections, and the enrolled timetable are linked using stable codes (`username`, `course_code`, `section_code`). Both accounts use fictional profiles and public passphrases created for this local demo.
 
 ```json
 {
   "accounts": [
     {
-      "username": "yep.py",
-      "passphrase": "yudhit_e_p",
+      "username": "demo-student",
+      "passphrase": "demo-student-only",
       "role": "student",
-      "name": "Yudhistira Eka Pratama",
-      "id": "5025251136",
+      "name": "Student Demo",
+      "id": "0000000001",
       "program": "Informatics",
       "semester": 3
     },
     {
-      "username": "lecturer",
-      "passphrase": "its-lecturer",
+      "username": "demo-lecturer",
+      "passphrase": "demo-lecturer-only",
       "role": "lecturer",
-      "name": "Bintang Nuralamsyah S.Kom., M.Kom.",
-      "id": "1999202311029",
+      "name": "Lecturer Demo",
+      "id": "0000000000001",
       "teaching_courses": ["EF234307"]
     }
   ],
@@ -114,7 +114,7 @@ Bundled sample data is loaded from `data/sample.json` at startup. Accounts, cour
     }
   ],
   "enrolled": {
-    "yep.py": ["EF234307-A"]
+    "demo-student": ["EF234307-A"]
   }
 }
 ```
@@ -141,7 +141,7 @@ The running CLI process maintains an in-memory `Session` struct (reset on `logou
 
 ## Draft Lifecycle and Timetable Views
 
-- **Selection changes**: Running `frs select` with a valid new list replaces `SelectedCourses` and marks any existing `Draft` as **stale** (`Draft.Stale = true`). Invalid `frs select` calls leave both `SelectedCourses` and `Draft` untouched.
+- **Selection changes**: After validation, `frs select` compares the submitted codes with `SelectedCourses` in order. The same codes in the same order preserve the current selection and draft. A change to the codes or their order replaces `SelectedCourses` and marks any existing draft as **stale** (`Draft.Stale = true`). Invalid `frs select` calls preserve both the selection and the draft.
 - **Enrolled vs. Proposed**:
   - `schedule` reads from the student's `enrolled` section codes and renders under the header `[Enrolled Timetable]`.
   - `schedule draft` reads from `Session.Draft` (only when `Draft != nil && Draft.Valid && !Draft.Stale`) and renders under the header `[Proposed FRS Draft]`.
@@ -153,6 +153,6 @@ The running CLI process maintains an in-memory `Session` struct (reset on `logou
 | `handleLogin()` / `handleLogout()` | Authenticate demo account and reset session state | R11 |
 | `handleHome()` | Display signed-in student profile and menu | R6 |
 | `handleCatalog()` | List courses and sections from sample data | R1 |
-| `handleSelect()` | Validate and replace `SelectedCourses`, mark draft stale | R2 |
+| `handleSelect()` | Validate the submitted codes and mark the draft stale when the ordered selection changes | R2 |
 | `solvePlan()` | Backtracking solver with overlap check and deterministic order | R3 |
 | `handleSchedule()` | Render enrolled timetable or proposed FRS draft | R7 |
