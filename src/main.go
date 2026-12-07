@@ -90,7 +90,7 @@ func printMenu(output io.Writer, account *data.Account) {
 	case data.Student:
 		fmt.Fprintln(output, "Student menu")
 		fmt.Fprintln(output, "  home  View the student profile")
-		fmt.Fprintln(output, "  frs  Plan course enrollment")
+		fmt.Fprintln(output, "  frs catalog  Browse the class catalog")
 		fmt.Fprintln(output, "  schedule  View the weekly timetable")
 		fmt.Fprintln(output, "  grades  View grades and transcript")
 		fmt.Fprintln(output, "  attendance  View course attendance")

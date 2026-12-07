@@ -46,6 +46,7 @@ func TestRunFRSCatalogAsStudent(t *testing.T) {
 
 	got := output.String()
 	for _, want := range []string{
+		"  frs catalog  Browse the class catalog\n",
 		"EF234301 - Pemrograman Web (3 SKS)",
 		"EF234301-A | Tuesday 15:30-18:00 | IF-305 | OPEN",
 		"EF234301-B | Wednesday 09:40-12:10 | IF-309 | OPEN",
