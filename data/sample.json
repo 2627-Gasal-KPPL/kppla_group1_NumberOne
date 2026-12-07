@@ -1,19 +1,19 @@
 {
   "accounts": [
     {
-      "username": "demo-student",
+      "username": "Boy",
       "passphrase": "demo-student-only",
       "role": "student",
-      "name": "Student Demo",
+      "name": "Boy Steven Benaya Aritonang",
       "id": "0000000001",
       "program": "Informatics",
       "semester": 3
     },
     {
-      "username": "demo-lecturer",
+      "username": "Yudhistira",
       "passphrase": "demo-lecturer-only",
       "role": "lecturer",
-      "name": "Lecturer Demo",
+      "name": "Yudhistira Eka Pratama",
       "id": "0000000000001",
       "teaching_courses": ["EF234307"]
     }

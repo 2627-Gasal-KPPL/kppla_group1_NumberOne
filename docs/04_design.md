@@ -6,7 +6,7 @@ This document specifies the Sprint 1 CLI design, shared sample data, in-process 
 
 | Command | Arguments | Allowed Roles | What it does | Example |
 | --- | --- | --- | --- | --- |
-| `login` | `<demo-user>` | Signed-out | Prompts for passphrase, verifies demo account, and shows role menu. | `login demo-student` |
+| `login` | `<demo-user>` | Signed-out | Prompts for passphrase, verifies demo account, and shows role menu. | `login Boy` |
 | `logout` | None | Student, Lecturer | Clears signed-in account, selection, FRS draft, and Classroom verification. | `logout` |
 | `home` | None | Student | Displays student profile (name, NRP, program, semester) and available commands. | `home` |
 | `frs catalog` | None | Student | Lists all courses, credits, and available/closed class sections. | `frs catalog` |
@@ -19,13 +19,13 @@ This document specifies the Sprint 1 CLI design, shared sample data, in-process 
 Student-only commands reject signed-out users with `Please sign in first: login <demo-user>` and signed-in lecturers with `Command available to students only.`
 
 - **`login <demo-user>`**
-  - *Success*: Prompts `Passphrase: `, prints `Signed in as Student Demo (student).` and the role menu.
+  - *Success*: Prompts `Passphrase: `, prints `Signed in as Boy Steven Benaya Aritonang (student).` and the role menu.
   - *Error*: Unknown user or wrong passphrase prints `Invalid credentials.` and keeps the user signed out. Missing argument prints `Usage: login <demo-user>`. When already signed in, prints `Already signed in as <username>. Run logout first.`
 - **`logout`**
   - *Success*: Prints `Signed out.` and resets session state.
   - *Error*: When signed out, prints `You are not signed in.`
 - **`home`**
-  - *Success*: Prints student name, ID, study program, current semester, and student commands (e.g., `Student Demo (0000000001) - Informatics, Semester 3`).
+  - *Success*: Prints student name, ID, study program, current semester, and student commands (e.g., `Boy Steven Benaya Aritonang (0000000001) - Informatics, Semester 3`).
   - *Error*: Returns the standard signed-out or role error.
 - **`frs catalog`**
   - *Success*: Prints each course (`EF234307 - Konsep Pengembangan Perangkat Lunak (2 SKS)`) and its sections (e.g., `EF234307-A | Monday 12:30-14:10 | IF-105 | OPEN`).
@@ -42,25 +42,25 @@ Student-only commands reject signed-out users with `Please sign in first: login 
 
 ## Data Storage
 
-Bundled sample data is loaded from `data/sample.json` at startup. Accounts, courses, class sections, and the enrolled timetable are linked using stable codes (`username`, `course_code`, `section_code`). Both accounts use fictional profiles and public passphrases created for this local demo.
+Bundled sample data is loaded from `data/sample.json` at startup. Accounts, courses, class sections, and the enrolled timetable are linked using stable codes (`username`, `course_code`, `section_code`). The demo accounts use team members' names, fictional academic records, and public demo passphrases.
 
 ```json
 {
   "accounts": [
     {
-      "username": "demo-student",
+      "username": "Boy",
       "passphrase": "demo-student-only",
       "role": "student",
-      "name": "Student Demo",
+      "name": "Boy Steven Benaya Aritonang",
       "id": "0000000001",
       "program": "Informatics",
       "semester": 3
     },
     {
-      "username": "demo-lecturer",
+      "username": "Yudhistira",
       "passphrase": "demo-lecturer-only",
       "role": "lecturer",
-      "name": "Lecturer Demo",
+      "name": "Yudhistira Eka Pratama",
       "id": "0000000000001",
       "teaching_courses": ["EF234307"]
     }
@@ -114,7 +114,7 @@ Bundled sample data is loaded from `data/sample.json` at startup. Accounts, cour
     }
   ],
   "enrolled": {
-    "demo-student": ["EF234307-A"]
+    "Boy": ["EF234307-A"]
   }
 }
 ```

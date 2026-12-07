@@ -9,7 +9,7 @@ import (
 
 func TestLogoutClearsSession(t *testing.T) {
 	session := Session{
-		Account:           &data.Account{Username: "demo-student", Role: data.Student},
+		Account:           &data.Account{Username: "Boy", Role: data.Student},
 		SelectedCourses:   []string{"EF234307"},
 		Draft:             &FRSDraft{SectionsByCourse: map[string]string{"EF234307": "EF234307-A"}, Valid: true},
 		ClassroomVerified: true,

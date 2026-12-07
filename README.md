@@ -33,8 +33,8 @@ Run `login <demo-user>` and enter the matching passphrase at the prompt.
 
 | Role | Username | Passphrase |
 | --- | --- | --- |
-| Student | `demo-student` | `demo-student-only` |
-| Lecturer | `demo-lecturer` | `demo-lecturer-only` |
+| Student | `Boy` | `demo-student-only` |
+| Lecturer | `Yudhistira` | `demo-lecturer-only` |
 
 Run `logout` to clear the session and switch accounts.
 

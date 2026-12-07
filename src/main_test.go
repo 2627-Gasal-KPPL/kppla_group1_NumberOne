@@ -34,10 +34,10 @@ func TestRunShowsRoleMenuAndEnforcesAccess(t *testing.T) {
 	}{
 		{
 			name:    "student",
-			login:   "login demo-student\ndemo-student-only",
+			login:   "login Boy\ndemo-student-only",
 			command: "classroom publish EF234307",
 			want: []string{
-				"Passphrase: Signed in as Student Demo (student).\nStudent menu\n",
+				"Passphrase: Signed in as Boy Steven Benaya Aritonang (student).\nStudent menu\n",
 				"  home  View the student profile",
 				"Command available to lecturers only.",
 			},
@@ -45,10 +45,10 @@ func TestRunShowsRoleMenuAndEnforcesAccess(t *testing.T) {
 		},
 		{
 			name:    "lecturer",
-			login:   "login demo-lecturer\ndemo-lecturer-only",
+			login:   "login Yudhistira\ndemo-lecturer-only",
 			command: "frs catalog\nclassroom publish EF234307",
 			want: []string{
-				"Passphrase: Signed in as Lecturer Demo (lecturer).\nLecturer menu\n",
+				"Passphrase: Signed in as Yudhistira Eka Pratama (lecturer).\nLecturer menu\n",
 				"  classroom  View taught courses and publish assignments",
 				"Command available to students only.",
 				"Open Classroom and verify access before publishing.",
@@ -80,16 +80,16 @@ func TestRunShowsRoleMenuAndEnforcesAccess(t *testing.T) {
 }
 
 func TestRunRejectsInvalidCredentialsAndAllowsRetry(t *testing.T) {
-	for _, attempt := range []string{"demo-student\nwrong-passphrase", "unknown-user\ndemo-student-only"} {
+	for _, attempt := range []string{"Boy\nwrong-passphrase", "unknown-user\ndemo-student-only"} {
 		var output bytes.Buffer
-		input := strings.NewReader("login " + attempt + "\nclassroom\nlogin demo-student\ndemo-student-only\nexit\n")
+		input := strings.NewReader("login " + attempt + "\nclassroom\nlogin Boy\ndemo-student-only\nexit\n")
 		if err := run(input, &output); err != nil {
 			t.Fatal(err)
 		}
 
 		want := "Passphrase: Invalid credentials.\n" +
 			"myits> Please sign in first: login <demo-user>\n" +
-			"myits> Passphrase: Signed in as Student Demo (student)."
+			"myits> Passphrase: Signed in as Boy Steven Benaya Aritonang (student)."
 		if !strings.Contains(output.String(), want) {
 			t.Errorf("invalid login and retry did not behave as expected: %q", output.String())
 		}
@@ -98,8 +98,8 @@ func TestRunRejectsInvalidCredentialsAndAllowsRetry(t *testing.T) {
 
 func TestRunLoginValidatesArgumentsAndRequiresLogoutToSwitch(t *testing.T) {
 	var output bytes.Buffer
-	input := strings.NewReader("login\nlogin demo-student extra\n" +
-		"login demo-student\ndemo-student-only\nlogin demo-lecturer\nhelp\nexit\n")
+	input := strings.NewReader("login\nlogin Boy extra\n" +
+		"login Boy\ndemo-student-only\nlogin Yudhistira\nhelp\nexit\n")
 	if err := run(input, &output); err != nil {
 		t.Fatal(err)
 	}
@@ -107,14 +107,14 @@ func TestRunLoginValidatesArgumentsAndRequiresLogoutToSwitch(t *testing.T) {
 	if strings.Count(output.String(), "Usage: login <demo-user>") != 2 || strings.Count(output.String(), "Passphrase:") != 1 {
 		t.Errorf("login requested passphrases for unexpected arguments or state: %q", output.String())
 	}
-	if !strings.Contains(output.String(), "Already signed in as demo-student. Run logout first.\nmyits> Student menu") {
+	if !strings.Contains(output.String(), "Already signed in as Boy. Run logout first.\nmyits> Student menu") {
 		t.Errorf("attempted account switch did not preserve the signed-in account: %q", output.String())
 	}
 }
 
 func TestRunEndsAtEOFWhileReadingPassphrase(t *testing.T) {
 	var output bytes.Buffer
-	if err := run(strings.NewReader("login demo-student\n"), &output); err != nil {
+	if err := run(strings.NewReader("login Boy\n"), &output); err != nil {
 		t.Fatal(err)
 	}
 	if want := "myITS-v2\nmyits> Passphrase: "; output.String() != want {
