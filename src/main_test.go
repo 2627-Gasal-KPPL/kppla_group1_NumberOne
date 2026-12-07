@@ -132,3 +132,33 @@ func TestRunHandlesBlankInputAndEOF(t *testing.T) {
 		t.Errorf("blank input was treated as an unknown command: %q", output.String())
 	}
 }
+
+func TestRunStudentHomeShowsProfileAndHelpMenu(t *testing.T) {
+	var output bytes.Buffer
+	input := strings.NewReader("home\nlogin Boy\ndemo-student-only\nhome\nhelp\nhome extra\nlogout\nhome\n" +
+		"login Yudhistira\ndemo-lecturer-only\nhome\nexit\n")
+	if err := run(input, &output); err != nil {
+		t.Fatal(err)
+	}
+
+	const profile = "Boy Steven Benaya Aritonang (0000000001) - Informatics, Semester 3\n"
+	got := output.String()
+	if strings.Count(got, profile) != 1 || !strings.Contains(got, "myits> "+profile+"Student menu\n") {
+		t.Fatalf("student profile and menu did not appear only when allowed:\n%s", got)
+	}
+	_, afterProfile, _ := strings.Cut(got, profile)
+	menus := strings.SplitN(afterProfile, "myits> ", 3)
+	if len(menus) != 3 || menus[0] != menus[1] {
+		t.Errorf("home and help showed different menus:\n%s", got)
+	}
+	for _, want := range []string{
+		"myITS-v2\nmyits> Please sign in first: login <demo-user>\n",
+		"myits> Usage: home\n",
+		"Signed out.\nmyits> Please sign in first: login <demo-user>\n",
+		"myits> Command available to students only.\n",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("output missing %q:\n%s", want, got)
+		}
+	}
+}
