@@ -139,6 +139,13 @@ The running CLI process maintains an in-memory `Session` struct (reset on `logou
   2. Within each course, open sections (`open == true`) are tried in catalog order (sorted by `section.code` ascending).
   3. The solver picks the first valid combination found by backtracking, ensuring deterministic output across runs.
 
+### Class Closure Demo (S2-03)
+
+1. Run `frs select EF234304 EF234305` to select Teori Graf and Matematika Diskrit. The A sections overlap on Monday from 08:00 to 10:30, and the B sections overlap on Tuesday from 08:00 to 10:00.
+2. With all four sections open, `frs plan` should pick `EF234304-A` and `EF234305-B`.
+3. Run `frs close EF234304-A`. The recalculated draft should pick `EF234304-B` and `EF234305-A`.
+4. Run `frs reopen EF234304-A` to restore the original draft.
+
 ## Draft Lifecycle and Timetable Views
 
 - **Selection changes**: After validation, `frs select` compares the submitted codes with `SelectedCourses` in order. The same codes in the same order preserve the current selection and draft. A change to the codes or their order replaces `SelectedCourses` and marks any existing draft as **stale** (`Draft.Stale = true`). Invalid `frs select` calls preserve both the selection and the draft.

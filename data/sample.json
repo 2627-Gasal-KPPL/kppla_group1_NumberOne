@@ -17,5 +17,169 @@
       "id": "0000000000001",
       "teaching_courses": ["EF234307"]
     }
+  ],
+  "courses": [
+    {
+      "code": "EF234301",
+      "name": "Pemrograman Web",
+      "credits": 3,
+      "sections": [
+        {
+          "code": "EF234301-A",
+          "day": "Tuesday",
+          "start": "15:30",
+          "end": "18:00",
+          "room": "IF-305",
+          "open": true
+        },
+        {
+          "code": "EF234301-B",
+          "day": "Wednesday",
+          "start": "09:40",
+          "end": "12:10",
+          "room": "IF-309",
+          "open": true
+        },
+        {
+          "code": "EF234301-C",
+          "day": "Thursday",
+          "start": "12:30",
+          "end": "15:00",
+          "room": "IF-309",
+          "open": true
+        }
+      ]
+    },
+    {
+      "code": "EF234307",
+      "name": "Konsep Pengembangan Perangkat Lunak",
+      "credits": 2,
+      "sections": [
+        {
+          "code": "EF234307-A",
+          "day": "Monday",
+          "start": "12:30",
+          "end": "14:10",
+          "room": "IF-105",
+          "open": true
+        },
+        {
+          "code": "EF234307-B",
+          "day": "Tuesday",
+          "start": "10:30",
+          "end": "12:10",
+          "room": "IF-105",
+          "open": true
+        },
+        {
+          "code": "EF234307-C",
+          "day": "Tuesday",
+          "start": "12:30",
+          "end": "14:10",
+          "room": "IF-105",
+          "open": true
+        }
+      ]
+    },
+    {
+      "code": "EF234302",
+      "name": "Pemrograman Berorientasi Objek",
+      "credits": 3,
+      "sections": [
+        {
+          "code": "EF234302-A",
+          "day": "Monday",
+          "start": "08:00",
+          "end": "10:00",
+          "room": "IF-101",
+          "open": true
+        },
+        {
+          "code": "EF234302-B",
+          "day": "Tuesday",
+          "start": "12:30",
+          "end": "15:00",
+          "room": "IF-101",
+          "open": true
+        }
+      ]
+    },
+    {
+      "code": "EF234303",
+      "name": "Jaringan Komputer",
+      "credits": 4,
+      "sections": [
+        {
+          "code": "EF234303-A",
+          "day": "Thursday",
+          "start": "12:30",
+          "end": "15:00",
+          "room": "IF-105",
+          "open": true
+        },
+        {
+          "code": "EF234303-B",
+          "day": "Tuesday",
+          "start": "15:30",
+          "end": "18:00",
+          "room": "IF-105",
+          "open": true
+        },
+        {
+          "code": "EF234303-C",
+          "day": "Wednesday",
+          "start": "12:30",
+          "end": "15:00",
+          "room": "IF-105",
+          "open": true
+        }
+      ]
+    },
+    {
+      "code": "EF234304",
+      "name": "Teori Graf",
+      "credits": 3,
+      "sections": [
+        {
+          "code": "EF234304-A",
+          "day": "Monday",
+          "start": "08:00",
+          "end": "10:30",
+          "room": "IF-105",
+          "open": true
+        },
+        {
+          "code": "EF234304-B",
+          "day": "Tuesday",
+          "start": "08:00",
+          "end": "10:00",
+          "room": "IF-105",
+          "open": true
+        }
+      ]
+    },
+    {
+      "code": "EF234305",
+      "name": "Matematika Diskrit",
+      "credits": 3,
+      "sections": [
+        {
+          "code": "EF234305-A",
+          "day": "Monday",
+          "start": "08:00",
+          "end": "10:30",
+          "room": "IF-107",
+          "open": true
+        },
+        {
+          "code": "EF234305-B",
+          "day": "Tuesday",
+          "start": "08:00",
+          "end": "10:00",
+          "room": "IF-102",
+          "open": true
+        }
+      ]
+    }
   ]
 }

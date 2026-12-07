@@ -22,6 +22,10 @@ func run(input io.Reader, output io.Writer) error {
 	if err != nil {
 		return err
 	}
+	courses, err := data.LoadCourses()
+	if err != nil {
+		return err
+	}
 
 	fmt.Fprintln(output, "myITS-v2")
 	scanner := bufio.NewScanner(input)
@@ -53,7 +57,15 @@ func run(input io.Reader, output io.Writer) error {
 				if !session.login(scanner, output, accounts, args[1:]) {
 					return scanner.Err()
 				}
-			case "home", "frs", "schedule", "grades", "attendance":
+			case "frs":
+				if session.requireRole(output, data.Student) {
+					if len(args) == 2 && args[1] == "catalog" {
+						handleCatalog(output, courses)
+					} else {
+						fmt.Fprintln(output, "Usage: frs catalog")
+					}
+				}
+			case "home", "schedule", "grades", "attendance":
 				if session.requireRole(output, data.Student) {
 					fmt.Fprintf(output, "%s is planned for a later release.\n", args[0])
 				}
@@ -78,7 +90,7 @@ func printMenu(output io.Writer, account *data.Account) {
 	case data.Student:
 		fmt.Fprintln(output, "Student menu")
 		fmt.Fprintln(output, "  home  View the student profile")
-		fmt.Fprintln(output, "  frs  Plan course enrollment")
+		fmt.Fprintln(output, "  frs catalog  Browse the class catalog")
 		fmt.Fprintln(output, "  schedule  View the weekly timetable")
 		fmt.Fprintln(output, "  grades  View grades and transcript")
 		fmt.Fprintln(output, "  attendance  View course attendance")

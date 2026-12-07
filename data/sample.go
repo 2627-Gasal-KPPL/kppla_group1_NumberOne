@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"sort"
 )
 
 type Role string
@@ -35,4 +36,38 @@ func LoadAccounts() ([]Account, error) {
 		return nil, fmt.Errorf("load demo accounts: %w", err)
 	}
 	return sample.Accounts, nil
+}
+
+type Section struct {
+	Code  string `json:"code"`
+	Day   string `json:"day"`
+	Start string `json:"start"`
+	End   string `json:"end"`
+	Room  string `json:"room"`
+	Open  bool   `json:"open"`
+}
+
+type Course struct {
+	Code     string    `json:"code"`
+	Name     string    `json:"name"`
+	Credits  int       `json:"credits"`
+	Sections []Section `json:"sections"`
+}
+
+func LoadCourses() ([]Course, error) {
+	var sample struct {
+		Courses []Course `json:"courses"`
+	}
+	if err := json.Unmarshal(sampleJSON, &sample); err != nil {
+		return nil, fmt.Errorf("load courses: %w", err)
+	}
+	sort.Slice(sample.Courses, func(i, j int) bool {
+		return sample.Courses[i].Code < sample.Courses[j].Code
+	})
+	for i := range sample.Courses {
+		sort.Slice(sample.Courses[i].Sections, func(a, b int) bool {
+			return sample.Courses[i].Sections[a].Code < sample.Courses[i].Sections[b].Code
+		})
+	}
+	return sample.Courses, nil
 }
