@@ -22,7 +22,7 @@ The Student and Lecturer are fictional accounts. Both roles sign in before using
 - **Requirement** R2
 - **Precondition** The student is signed in and has course codes from the catalog.
 
-1. The student enters `frs select BD RPL`.
+1. The student enters `frs select EF234307 EF234302`.
 2. The CLI checks each code against the catalog and checks for duplicates.
 3. It replaces the selection, displays the accepted courses and total credits, and marks any previous draft stale if the selection changed.
 
