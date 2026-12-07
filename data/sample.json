@@ -1,0 +1,21 @@
+{
+  "accounts": [
+    {
+      "username": "demo-student",
+      "passphrase": "demo-student-only",
+      "role": "student",
+      "name": "Student Demo",
+      "id": "0000000001",
+      "program": "Informatics",
+      "semester": 3
+    },
+    {
+      "username": "demo-lecturer",
+      "passphrase": "demo-lecturer-only",
+      "role": "lecturer",
+      "name": "Lecturer Demo",
+      "id": "0000000000001",
+      "teaching_courses": ["EF234307"]
+    }
+  ]
+}
