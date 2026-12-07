@@ -65,7 +65,18 @@ func run(input io.Reader, output io.Writer) error {
 						fmt.Fprintln(output, "Usage: frs catalog")
 					}
 				}
-			case "home", "schedule", "grades", "attendance":
+			case "home":
+				if !session.requireRole(output, data.Student) {
+					continue
+				}
+				if len(args) != 1 {
+					fmt.Fprintln(output, "Usage: home")
+					continue
+				}
+				account := session.Account
+				fmt.Fprintf(output, "%s (%s) - %s, Semester %d\n", account.Name, account.ID, account.Program, account.Semester)
+				printMenu(output, account)
+			case "schedule", "grades", "attendance":
 				if session.requireRole(output, data.Student) {
 					fmt.Fprintf(output, "%s is planned for a later release.\n", args[0])
 				}
