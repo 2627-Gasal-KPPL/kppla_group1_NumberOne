@@ -59,10 +59,13 @@ func run(input io.Reader, output io.Writer) error {
 				}
 			case "frs":
 				if session.requireRole(output, data.Student) {
-					if len(args) == 2 && args[1] == "catalog" {
+					switch {
+					case len(args) == 2 && args[1] == "catalog":
 						handleCatalog(output, courses)
-					} else {
-						fmt.Fprintln(output, "Usage: frs catalog")
+					case len(args) >= 2 && args[1] == "select":
+						session.selectCourses(output, courses, args[2:])
+					default:
+						fmt.Fprintln(output, "Usage: frs catalog | frs select <code...>")
 					}
 				}
 			case "home", "schedule", "grades", "attendance":
@@ -90,6 +93,7 @@ func printMenu(output io.Writer, account *data.Account) {
 	case data.Student:
 		fmt.Fprintln(output, "Student menu")
 		fmt.Fprintln(output, "  home  View the student profile")
+		fmt.Fprintln(output, "  frs select <code...>  Replace the course selection")
 		fmt.Fprintln(output, "  frs catalog  Browse the class catalog")
 		fmt.Fprintln(output, "  schedule  View the weekly timetable")
 		fmt.Fprintln(output, "  grades  View grades and transcript")
