@@ -81,3 +81,19 @@ func LoadEnrollments() (map[string][]string, error) {
 	}
 	return sample.Enrolled, nil
 }
+
+type AttendanceRecord struct {
+	CourseCode string `json:"course_code"`
+	Attended   int    `json:"attended"`
+	Held       int    `json:"held"`
+}
+
+func LoadAttendance() (map[string][]AttendanceRecord, error) {
+	var sample struct {
+		Attendance map[string][]AttendanceRecord `json:"attendance"`
+	}
+	if err := json.Unmarshal(sampleJSON, &sample); err != nil {
+		return nil, fmt.Errorf("load attendance: %w", err)
+	}
+	return sample.Attendance, nil
+}

@@ -31,6 +31,10 @@ func run(input io.Reader, output io.Writer) error {
 	if err != nil {
 		return err
 	}
+	attendance, err := data.LoadAttendance()
+	if err != nil {
+		return err
+	}
 
 	fmt.Fprintln(output, "myITS-v2")
 	scanner := bufio.NewScanner(input)
@@ -102,12 +106,21 @@ func run(input io.Reader, output io.Writer) error {
 				fmt.Fprintf(output, "%s (%s) - %s, Semester %d\n", account.Name, account.ID, account.Program, account.Semester)
 				printMenu(output, account)
 			case "schedule", "grades", "attendance":
-				if session.requireRole(output, data.Student) {
-					if args[0] == "schedule" {
-						session.showSchedule(output, args[1:], courses, enrollments[session.Account.Username])
-					} else {
-						fmt.Fprintf(output, "%s is planned for a later release.\n", args[0])
+				if !session.requireRole(output, data.Student) {
+					continue
+				}
+				username := session.Account.Username
+				switch args[0] {
+				case "schedule":
+					session.showSchedule(output, args[1:], courses, enrollments[username])
+				case "grades":
+					fmt.Fprintln(output, "grades is planned for a later release.")
+				case "attendance":
+					if len(args) != 1 {
+						fmt.Fprintln(output, "Usage: attendance")
+						continue
 					}
+					showAttendance(output, courses, enrollments[username], attendance[username])
 				}
 			case "classroom":
 				session.openClassroom(output, args[1:])
