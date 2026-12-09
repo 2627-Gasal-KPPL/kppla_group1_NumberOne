@@ -68,8 +68,12 @@ func run(input io.Reader, output io.Writer) error {
 						handleCatalog(output, courses)
 					case len(args) >= 2 && args[1] == "select":
 						session.selectCourses(output, courses, args[2:])
+					case len(args) == 2 && args[1] == "plan":
+						session.planCourses(output, courses)
+					case len(args) > 2 && args[1] == "plan":
+						fmt.Fprintln(output, "Usage: frs plan")
 					default:
-						fmt.Fprintln(output, "Usage: frs catalog | frs select <code...>")
+						fmt.Fprintln(output, "Usage: frs catalog | frs select <code...> | frs plan")
 					}
 				}
 			case "home":
@@ -113,6 +117,7 @@ func printMenu(output io.Writer, account *data.Account) {
 		fmt.Fprintln(output, "Student menu")
 		fmt.Fprintln(output, "  home  View the student profile")
 		fmt.Fprintln(output, "  frs select <code...>  Replace the course selection")
+		fmt.Fprintln(output, "  frs plan  Generate a conflict-free FRS draft")
 		fmt.Fprintln(output, "  frs catalog  Browse the class catalog")
 		fmt.Fprintln(output, "  schedule [draft]  View the enrolled timetable or FRS draft")
 		fmt.Fprintln(output, "  grades  View grades and transcript")
