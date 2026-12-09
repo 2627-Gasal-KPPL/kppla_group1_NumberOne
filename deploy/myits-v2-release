@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 022
+
+releases=/opt/myits-v2/releases
+state=/opt/myits-v2/state
+
+exec 9>"$state/update.lock"
+flock 9
+
+work=$(mktemp -d "$state/.incoming.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+
+if [[ ${1:-} == rollback && -z ${SSH_ORIGINAL_COMMAND:-} ]]; then
+    if ! release=$(readlink "$state/previous") || [[ ! -x "$release/myits-v2" ]]; then
+        echo 'No previous release is available.' >&2
+        exit 1
+    fi
+else
+    command_pattern='^deploy ([0-9a-f]{40}) ([0-9a-f]{64})$'
+    if [[ ! ${SSH_ORIGINAL_COMMAND:-} =~ $command_pattern ]]; then
+        echo 'Expected deploy <commit> <sha256>.' >&2
+        exit 1
+    fi
+    release="$releases/${BASH_REMATCH[1]}"
+    checksum=${BASH_REMATCH[2]}
+
+    mkdir "$work/release"
+    binary="$work/release/myits-v2"
+    max_bytes=$((16 * 1024 * 1024))
+    head -c "$((max_bytes + 1))" > "$binary"
+    if [[ $(stat -c %s -- "$binary") -gt $max_bytes ]]; then
+        echo 'The release binary exceeds 16 MiB.' >&2
+        exit 1
+    fi
+    printf '%s  %s\n' "$checksum" "$binary" | sha256sum --check
+    chmod 755 "$binary"
+    if [[ -d "$release" ]]; then
+        printf '%s  %s\n' "$checksum" "$release/myits-v2" | sha256sum --check
+    else
+        mv -T -- "$work/release" "$release"
+    fi
+fi
+
+current=$(readlink "$state/current" || true)
+if [[ "$current" != "$release" ]]; then
+    if [[ -n "$current" ]]; then
+        ln -s -- "$current" "$work/previous"
+        mv -Tf -- "$work/previous" "$state/previous"
+    fi
+    ln -s -- "$release" "$work/current"
+    mv -Tf -- "$work/current" "$state/current"
+fi
+printf 'Active myITS-v2 release %s\n' "${release##*/}"

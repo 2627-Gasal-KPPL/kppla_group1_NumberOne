@@ -1,0 +1,133 @@
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+
+	"github.com/2627-Gasal-KPPL/kppla_group1_NumberOne/data"
+)
+
+func main() {
+	if err := run(os.Stdin, os.Stdout); err != nil {
+		fmt.Fprintf(os.Stderr, "Run myITS-v2: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+func run(input io.Reader, output io.Writer) error {
+	accounts, err := data.LoadAccounts()
+	if err != nil {
+		return err
+	}
+	courses, err := data.LoadCourses()
+	if err != nil {
+		return err
+	}
+	enrollments, err := data.LoadEnrollments()
+	if err != nil {
+		return err
+	}
+
+	fmt.Fprintln(output, "myITS-v2")
+	scanner := bufio.NewScanner(input)
+	var session Session
+
+	for {
+		fmt.Fprint(output, "myits> ")
+		if !scanner.Scan() {
+			return scanner.Err()
+		}
+
+		command := strings.TrimSpace(scanner.Text())
+		args := strings.Fields(command)
+		if len(args) == 0 {
+			continue
+		}
+
+		switch command {
+		case "help":
+			printMenu(output, session.Account)
+		case "exit":
+			fmt.Fprintln(output, "Goodbye.")
+			return nil
+		case "logout":
+			session.logout(output)
+		default:
+			switch args[0] {
+			case "login":
+				if !session.login(scanner, output, accounts, args[1:]) {
+					return scanner.Err()
+				}
+			case "frs":
+				if session.requireRole(output, data.Student) {
+					switch {
+					case len(args) == 2 && args[1] == "catalog":
+						handleCatalog(output, courses)
+					case len(args) >= 2 && args[1] == "select":
+						session.selectCourses(output, courses, args[2:])
+					case len(args) == 2 && args[1] == "plan":
+						session.planCourses(output, courses)
+					case len(args) > 2 && args[1] == "plan":
+						fmt.Fprintln(output, "Usage: frs plan")
+					default:
+						fmt.Fprintln(output, "Usage: frs catalog | frs select <code...> | frs plan")
+					}
+				}
+			case "home":
+				if !session.requireRole(output, data.Student) {
+					continue
+				}
+				if len(args) != 1 {
+					fmt.Fprintln(output, "Usage: home")
+					continue
+				}
+				account := session.Account
+				fmt.Fprintf(output, "%s (%s) - %s, Semester %d\n", account.Name, account.ID, account.Program, account.Semester)
+				printMenu(output, account)
+			case "schedule", "grades", "attendance":
+				if session.requireRole(output, data.Student) {
+					if args[0] == "schedule" {
+						session.showSchedule(output, args[1:], courses, enrollments[session.Account.Username])
+					} else {
+						fmt.Fprintf(output, "%s is planned for a later release.\n", args[0])
+					}
+				}
+			case "classroom":
+				session.openClassroom(output, args[1:])
+			default:
+				fmt.Fprintf(output, "Unknown command %q. Type help for available commands.\n", command)
+			}
+		}
+	}
+}
+
+func printMenu(output io.Writer, account *data.Account) {
+	if account == nil {
+		fmt.Fprintln(output, "  help  Show available commands")
+		fmt.Fprintln(output, "  login <demo-user>  Sign in to a demo account")
+		fmt.Fprintln(output, "  exit  Close myITS-v2")
+		return
+	}
+
+	switch account.Role {
+	case data.Student:
+		fmt.Fprintln(output, "Student menu")
+		fmt.Fprintln(output, "  home  View the student profile")
+		fmt.Fprintln(output, "  frs select <code...>  Replace the course selection")
+		fmt.Fprintln(output, "  frs plan  Generate a conflict-free FRS draft")
+		fmt.Fprintln(output, "  frs catalog  Browse the class catalog")
+		fmt.Fprintln(output, "  schedule [draft]  View the enrolled timetable or FRS draft")
+		fmt.Fprintln(output, "  grades  View grades and transcript")
+		fmt.Fprintln(output, "  attendance  View course attendance")
+		fmt.Fprintln(output, "  classroom  View course assignments")
+	case data.Lecturer:
+		fmt.Fprintln(output, "Lecturer menu")
+		fmt.Fprintln(output, "  classroom  View taught courses and publish assignments")
+	}
+	fmt.Fprintln(output, "  help  Show available commands")
+	fmt.Fprintln(output, "  logout  Sign out")
+	fmt.Fprintln(output, "  exit  Close myITS-v2")
+}
