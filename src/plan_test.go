@@ -10,21 +10,43 @@ import (
 )
 
 func TestSolvePlanUsesSelectionAndSectionOrder(t *testing.T) {
-	courses, err := data.LoadCourses()
-	if err != nil {
-		t.Fatal(err)
+	courses := []data.Course{
+		{Code: "EF234304", Sections: []data.Section{
+			{Code: "EF234304-B", Day: "Tuesday", Start: "08:00", End: "10:00", Open: true},
+			{Code: "EF234304-A", Day: "Monday", Start: "08:00", End: "10:30", Open: true},
+		}},
+		{Code: "EF234305", Sections: []data.Section{
+			{Code: "EF234305-B", Day: "Tuesday", Start: "08:00", End: "10:00", Open: true},
+			{Code: "EF234305-A", Day: "Monday", Start: "08:00", End: "10:30", Open: true},
+		}},
 	}
 
-	got, ok := solvePlan(courses, []string{"EF234307", "EF234302"})
-	if !ok {
-		t.Fatal("solvePlan reported no valid schedule for EF234307, EF234302")
+	tests := []struct {
+		name     string
+		selected []string
+		want     map[string]string
+	}{
+		{
+			name:     "EF234304 first",
+			selected: []string{"EF234304", "EF234305"},
+			want:     map[string]string{"EF234304": "EF234304-A", "EF234305": "EF234305-B"},
+		},
+		{
+			name:     "EF234305 first",
+			selected: []string{"EF234305", "EF234304"},
+			want:     map[string]string{"EF234304": "EF234304-B", "EF234305": "EF234305-A"},
+		},
 	}
-	want := map[string]string{
-		"EF234307": "EF234307-A",
-		"EF234302": "EF234302-A",
-	}
-	if !maps.Equal(got, want) {
-		t.Errorf("solvePlan = %v, want %v", got, want)
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, ok := solvePlan(courses, test.selected)
+			if !ok {
+				t.Fatalf("solvePlan reported no valid schedule for %v", test.selected)
+			}
+			if !maps.Equal(got, test.want) {
+				t.Errorf("solvePlan = %v, want %v", got, test.want)
+			}
+		})
 	}
 }
 
