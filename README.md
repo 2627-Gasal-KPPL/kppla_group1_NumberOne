@@ -20,9 +20,9 @@ go run ./src
 ```text
 myITS-v2
 myits> help
-  help  Show available commands
-  login <demo-user>  Sign in to a demo account
-  exit  Close myITS-v2
+  help - Show available commands
+  login <demo-user> - Sign in to a demo account
+  exit - Close myITS-v2
 myits> exit
 Goodbye.
 ```

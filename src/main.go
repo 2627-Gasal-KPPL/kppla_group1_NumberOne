@@ -106,28 +106,28 @@ func run(input io.Reader, output io.Writer) error {
 
 func printMenu(output io.Writer, account *data.Account) {
 	if account == nil {
-		fmt.Fprintln(output, "  help  Show available commands")
-		fmt.Fprintln(output, "  login <demo-user>  Sign in to a demo account")
-		fmt.Fprintln(output, "  exit  Close myITS-v2")
+		fmt.Fprintln(output, "  help - Show available commands")
+		fmt.Fprintln(output, "  login <demo-user> - Sign in to a demo account")
+		fmt.Fprintln(output, "  exit - Close myITS-v2")
 		return
 	}
 
 	switch account.Role {
 	case data.Student:
 		fmt.Fprintln(output, "Student menu")
-		fmt.Fprintln(output, "  home  View the student profile")
-		fmt.Fprintln(output, "  frs select <code...>  Replace the course selection")
-		fmt.Fprintln(output, "  frs plan  Generate a conflict-free FRS draft")
-		fmt.Fprintln(output, "  frs catalog  Browse the class catalog")
-		fmt.Fprintln(output, "  schedule [draft]  View the enrolled timetable or FRS draft")
-		fmt.Fprintln(output, "  grades  View grades and transcript")
-		fmt.Fprintln(output, "  attendance  View course attendance")
-		fmt.Fprintln(output, "  classroom  View course assignments")
+		fmt.Fprintln(output, "  home - View the student profile")
+		fmt.Fprintln(output, "  frs select <code...> - Replace the course selection")
+		fmt.Fprintln(output, "  frs plan - Generate a conflict-free FRS draft")
+		fmt.Fprintln(output, "  frs catalog - Browse the class catalog")
+		fmt.Fprintln(output, "  schedule [draft] - View the enrolled timetable or FRS draft")
+		fmt.Fprintln(output, "  grades - View grades and transcript")
+		fmt.Fprintln(output, "  attendance - View course attendance")
+		fmt.Fprintln(output, "  classroom - View course assignments")
 	case data.Lecturer:
 		fmt.Fprintln(output, "Lecturer menu")
-		fmt.Fprintln(output, "  classroom  View taught courses and publish assignments")
+		fmt.Fprintln(output, "  classroom - View taught courses and publish assignments")
 	}
-	fmt.Fprintln(output, "  help  Show available commands")
-	fmt.Fprintln(output, "  logout  Sign out")
-	fmt.Fprintln(output, "  exit  Close myITS-v2")
+	fmt.Fprintln(output, "  help - Show available commands")
+	fmt.Fprintln(output, "  logout - Sign out")
+	fmt.Fprintln(output, "  exit - Close myITS-v2")
 }

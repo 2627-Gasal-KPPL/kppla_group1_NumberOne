@@ -14,9 +14,9 @@ func TestRunHandlesUnknownCommandAndExits(t *testing.T) {
 	}
 
 	want := "myITS-v2\n" +
-		"myits>   help  Show available commands\n" +
-		"  login <demo-user>  Sign in to a demo account\n" +
-		"  exit  Close myITS-v2\n" +
+		"myits>   help - Show available commands\n" +
+		"  login <demo-user> - Sign in to a demo account\n" +
+		"  exit - Close myITS-v2\n" +
 		"myits> Unknown command \"status\". Type help for available commands.\n" +
 		"myits> Goodbye.\n"
 	if output.String() != want {
@@ -38,7 +38,7 @@ func TestRunShowsRoleMenuAndEnforcesAccess(t *testing.T) {
 			command: "classroom publish EF234307",
 			want: []string{
 				"Passphrase: Signed in as Boy Steven Benaya Aritonang (student).\nStudent menu\n",
-				"  home  View the student profile",
+				"  home - View the student profile",
 				"Command available to lecturers only.",
 			},
 			unavailableMenu: "Lecturer menu",
@@ -49,7 +49,7 @@ func TestRunShowsRoleMenuAndEnforcesAccess(t *testing.T) {
 			command: "frs catalog\nclassroom publish EF234307",
 			want: []string{
 				"Passphrase: Signed in as Yudhistira Eka Pratama (lecturer).\nLecturer menu\n",
-				"  classroom  View taught courses and publish assignments",
+				"  classroom - View taught courses and publish assignments",
 				"Command available to students only.",
 				"Open Classroom and verify access before publishing.",
 			},
