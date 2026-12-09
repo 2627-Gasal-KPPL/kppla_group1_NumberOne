@@ -1,0 +1,21 @@
+[Unit]
+Description=myITS-v2 demo CLI web terminal
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+DynamicUser=yes
+EnvironmentFile=/etc/myits-v2/web-terminal.env
+ExecStart=/usr/bin/ttyd -i ${MYITS_BIND_ADDRESS} -p 7681 -W -O -m 12 -t titleFixed=myITS-v2 /opt/myits-v2/state/current/myits-v2
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+MemoryMax=128M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

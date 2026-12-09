@@ -1,0 +1,83 @@
+name: myITS-v2 release
+
+on:
+  pull_request:
+    branches: [staging, prod]
+  push:
+    branches: [prod]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Test and build the Linux binary
+        env:
+          CGO_ENABLED: '0'
+          GOOS: linux
+          GOARCH: amd64
+        run: |
+          go test -count=1 ./...
+          go vet ./...
+          go build -trimpath -o dist/myits-v2 ./src
+      - name: Smoke-test the built CLI
+        run: |
+          output=$(printf '%s\n' help 'login Boy' demo-student-only home \
+            'frs select EF234304 EF234305' 'frs plan' 'schedule draft' exit | dist/myits-v2)
+          grep -F 'Show available commands' <<< "$output"
+          grep -F 'Informatics, Semester 3' <<< "$output"
+          grep -F '[Proposed FRS Draft]' <<< "$output"
+          grep -F 'EF234304-A' <<< "$output"
+          grep -F 'EF234305-B' <<< "$output"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: myits-v2-linux-amd64
+          path: dist/myits-v2
+          if-no-files-found: error
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/prod'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: myits-v2-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: myits-v2-linux-amd64
+      - name: Deploy the current prod commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VPS_SSH_HOST: ${{ vars.VPS_SSH_HOST }}
+          VPS_SSH_KNOWN_HOSTS: ${{ vars.VPS_SSH_KNOWN_HOSTS }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/prod" --jq .object.sha)
+          if [[ "$GITHUB_SHA" != "$current" ]]; then
+            echo "A newer prod commit is available. Skipping $GITHUB_SHA."
+            exit 0
+          fi
+          : "${VPS_SSH_HOST:?Missing production VPS host}"
+          : "${VPS_SSH_KNOWN_HOSTS:?Missing production VPS host key}"
+          : "${VPS_SSH_PRIVATE_KEY:?Missing production deploy key}"
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          umask 077
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          read -r checksum _ < <(sha256sum myits-v2)
+          ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
+            -o StrictHostKeyChecking=yes -o HostKeyAlgorithms=ssh-ed25519 \
+            -o UserKnownHostsFile="$ssh_dir/known_hosts" -i "$ssh_dir/key" \
+            "myits-deploy@$VPS_SSH_HOST" "deploy $GITHUB_SHA $checksum" < myits-v2
