@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"strings"
+	"unicode"
 
 	"github.com/2627-Gasal-KPPL/kppla_group1_NumberOne/data"
 )
@@ -34,9 +35,13 @@ func run(input io.Reader, output io.Writer) error {
 	fmt.Fprintln(output, "myITS-v2")
 	scanner := bufio.NewScanner(input)
 	var session Session
+	term := os.Getenv("TERM")
+	clearScreen := term != "" && term != "dumb" && isTerminal(input) && isTerminal(output)
+	const prompt = "myits> "
+	const clearDisplay = "\x1b[2J\x1b[3J\x1b[H" // Clear the screen and scrollback, then move the cursor home.
 
 	for {
-		fmt.Fprint(output, "myits> ")
+		fmt.Fprint(output, prompt)
 		if !scanner.Scan() {
 			return scanner.Err()
 		}
@@ -45,6 +50,15 @@ func run(input io.Reader, output io.Writer) error {
 		args := strings.Fields(command)
 		if len(args) == 0 {
 			continue
+		}
+		if clearScreen {
+			displayCommand := strings.Map(func(r rune) rune {
+				if unicode.IsControl(r) {
+					return ' '
+				}
+				return r
+			}, command)
+			fmt.Fprintln(output, clearDisplay+prompt+displayCommand)
 		}
 
 		switch command {
@@ -102,6 +116,15 @@ func run(input io.Reader, output io.Writer) error {
 			}
 		}
 	}
+}
+
+func isTerminal(stream any) bool {
+	file, ok := stream.(*os.File)
+	if !ok {
+		return false
+	}
+	info, err := file.Stat()
+	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }
 
 func printMenu(output io.Writer, account *data.Account) {
