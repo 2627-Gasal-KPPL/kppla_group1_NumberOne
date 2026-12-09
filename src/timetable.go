@@ -56,6 +56,16 @@ func (s *Session) showSchedule(output io.Writer, args []string, courses []data.C
 		fmt.Fprintln(output, emptyMessage)
 		return
 	}
+	sortTimetableEntries(entries)
+	fmt.Fprintln(output, title)
+	fmt.Fprintln(output, "Day | Time | Course | Section | Room")
+	for _, entry := range entries {
+		section := entry.section
+		fmt.Fprintf(output, "%s | %s-%s | %s | %s | %s\n", section.Day, section.Start, section.End, entry.course, section.Code, section.Room)
+	}
+}
+
+func sortTimetableEntries(entries []timetableEntry) {
 	slices.SortFunc(entries, func(a, b timetableEntry) int {
 		return cmp.Or(
 			cmp.Compare(weekdayOrder[a.section.Day], weekdayOrder[b.section.Day]),
@@ -64,12 +74,6 @@ func (s *Session) showSchedule(output io.Writer, args []string, courses []data.C
 			strings.Compare(a.section.Code, b.section.Code),
 		)
 	})
-	fmt.Fprintln(output, title)
-	fmt.Fprintln(output, "Day | Time | Course | Section | Room")
-	for _, entry := range entries {
-		section := entry.section
-		fmt.Fprintf(output, "%s | %s-%s | %s | %s | %s\n", section.Day, section.Start, section.End, entry.course, section.Code, section.Room)
-	}
 }
 
 func timetableEntries(courses []data.Course, includes func(course, section string) bool) []timetableEntry {
