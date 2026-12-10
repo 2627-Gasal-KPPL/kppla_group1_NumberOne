@@ -110,7 +110,9 @@ func run(input io.Reader, output io.Writer) error {
 					}
 				}
 			case "classroom":
-				session.openClassroom(output, args[1:])
+				if !session.openClassroom(scanner, output, args[1:]) {
+					return scanner.Err()
+				}
 			default:
 				fmt.Fprintf(output, "Unknown command %q. Type help for available commands.\n", command)
 			}

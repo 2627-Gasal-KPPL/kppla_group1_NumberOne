@@ -71,18 +71,3 @@ func (s *Session) requireRole(output io.Writer, role data.Role) bool {
 	}
 	return true
 }
-
-func (s *Session) openClassroom(output io.Writer, args []string) {
-	role := data.Role("")
-	if len(args) > 0 && args[0] == "publish" {
-		role = data.Lecturer
-	}
-	if !s.requireRole(output, role) {
-		return
-	}
-	if role == data.Lecturer && !s.ClassroomVerified {
-		fmt.Fprintln(output, "Open Classroom and verify access before publishing.")
-		return
-	}
-	fmt.Fprintln(output, "Classroom is planned for a later release.")
-}
