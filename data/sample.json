@@ -183,6 +183,13 @@
     }
   ],
   "enrolled": {
-    "Boy": ["EF234307-A"]
+    "Boy": ["EF234301-B", "EF234302-A", "EF234307-A"]
+  },
+  "attendance": {
+    "Boy": [
+      {"course_code": "EF234301", "attended": 0, "held": 0},
+      {"course_code": "EF234302", "attended": 7, "held": 8},
+      {"course_code": "EF234307", "attended": 8, "held": 8}
+    ]
   }
 }
