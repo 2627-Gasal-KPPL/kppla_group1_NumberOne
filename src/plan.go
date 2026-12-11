@@ -9,7 +9,7 @@ import (
 	"github.com/2627-Gasal-KPPL/kppla_group1_NumberOne/data"
 )
 
-func solvePlan(courses []data.Course, selected []string) (map[string]string, bool) {
+func solvePlan(courses []data.Course, selected []string, overrides map[string]bool) (map[string]string, bool) {
 	byCode := make(map[string]data.Course, len(courses))
 	for _, course := range courses {
 		byCode[course.Code] = course
@@ -23,7 +23,7 @@ func solvePlan(courses []data.Course, selected []string) (map[string]string, boo
 		}
 		open := make([]data.Section, 0, len(course.Sections))
 		for _, section := range course.Sections {
-			if section.Open {
+			if sectionOpen(section, overrides) {
 				open = append(open, section)
 			}
 		}
@@ -78,7 +78,7 @@ func (s *Session) planCourses(output io.Writer, courses []data.Course) {
 		return
 	}
 
-	sectionsByCourse, ok := solvePlan(courses, s.SelectedCourses)
+	sectionsByCourse, ok := solvePlan(courses, s.SelectedCourses, s.SectionOverrides)
 	if !ok {
 		s.Draft = nil
 		fmt.Fprintln(output, "No conflict-free schedule found for the selected courses.")
