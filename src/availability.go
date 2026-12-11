@@ -70,15 +70,27 @@ func (s *Session) setSectionAvailability(output io.Writer, courses []data.Course
 }
 
 func (s *Session) replanDraft(output io.Writer, courses []data.Course) {
-	if s.Draft == nil {
+	previous := s.Draft
+	if previous == nil {
+		return
+	}
+	if !s.refreshDraft(output, courses) || !previous.Valid || previous.Stale {
 		return
 	}
 
-	sectionsByCourse, ok := solvePlan(courses, s.SelectedCourses, s.SectionOverrides)
-	if !ok {
-		s.Draft.Valid = false
-		fmt.Fprintln(output, "No conflict-free schedule found for the selected courses.")
-		return
+	for _, course := range s.SelectedCourses {
+		beforeCode := previous.SectionsByCourse[course]
+		afterCode := s.Draft.SectionsByCourse[course]
+		if beforeCode == afterCode {
+			continue
+		}
+		before, foundBefore := findSection(courses, beforeCode)
+		after, foundAfter := findSection(courses, afterCode)
+		if !foundBefore || !foundAfter {
+			continue
+		}
+		fmt.Fprintf(output, "%s: %s (%s %s-%s) -> %s (%s %s-%s)\n",
+			course, before.Code, before.Day, before.Start, before.End,
+			after.Code, after.Day, after.Start, after.End)
 	}
-	s.Draft = &FRSDraft{SectionsByCourse: sectionsByCourse, Valid: true}
 }

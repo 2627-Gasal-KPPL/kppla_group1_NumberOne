@@ -169,8 +169,8 @@ func TestPlanFailureLeavesNoValidDraft(t *testing.T) {
 
 	var output bytes.Buffer
 	session.planCourses(&output, courses)
-	if session.Draft != nil {
-		t.Errorf("conflicting plan kept a draft: %+v", session.Draft)
+	if session.Draft == nil || session.Draft.Valid {
+		t.Errorf("conflicting plan should keep an invalid draft for availability changes: %+v", session.Draft)
 	}
 	if want := "No conflict-free schedule found for the selected courses.\n"; output.String() != want {
 		t.Errorf("output = %q, want %q", output.String(), want)

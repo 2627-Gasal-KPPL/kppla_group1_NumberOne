@@ -71,6 +71,19 @@ func sectionsOverlap(a, b data.Section) bool {
 	return a.Day == b.Day && a.Start < b.End && b.Start < a.End
 }
 
+func (s *Session) refreshDraft(output io.Writer, courses []data.Course) bool {
+	sectionsByCourse, ok := solvePlan(courses, s.SelectedCourses, s.SectionOverrides)
+	if !ok {
+		if s.Draft != nil {
+			s.Draft.Valid = false
+		}
+		fmt.Fprintln(output, "No conflict-free schedule found for the selected courses.")
+		return false
+	}
+	s.Draft = &FRSDraft{SectionsByCourse: sectionsByCourse, Valid: true}
+	return true
+}
+
 func (s *Session) planCourses(output io.Writer, courses []data.Course) {
 	if len(s.SelectedCourses) == 0 {
 		s.Draft = nil
@@ -78,16 +91,12 @@ func (s *Session) planCourses(output io.Writer, courses []data.Course) {
 		return
 	}
 
-	sectionsByCourse, ok := solvePlan(courses, s.SelectedCourses, s.SectionOverrides)
-	if !ok {
-		s.Draft = nil
-		fmt.Fprintln(output, "No conflict-free schedule found for the selected courses.")
+	if !s.refreshDraft(output, courses) {
 		return
 	}
-	s.Draft = &FRSDraft{SectionsByCourse: sectionsByCourse, Valid: true}
 
 	entries := timetableEntries(courses, func(course, section string) bool {
-		code, ok := sectionsByCourse[course]
+		code, ok := s.Draft.SectionsByCourse[course]
 		return ok && code == section
 	})
 	sortTimetableEntries(entries)
