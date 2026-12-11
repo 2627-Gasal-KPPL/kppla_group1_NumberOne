@@ -199,6 +199,10 @@ func TestExportDraftReportsWriteError(t *testing.T) {
 }
 
 func TestRunExportIntegration(t *testing.T) {
+	t.Setenv(webTerminalBindEnv, "")
+	if err := os.Unsetenv(webTerminalBindEnv); err != nil {
+		t.Fatal(err)
+	}
 	t.Chdir(t.TempDir())
 	var output bytes.Buffer
 	input := strings.NewReader(
@@ -237,4 +241,34 @@ func TestRunExportIntegration(t *testing.T) {
 	if _, err := os.Stat("lecturer.txt"); !os.IsNotExist(err) {
 		t.Errorf("lecturer export created a file or stat failed with %v", err)
 	}
+}
+
+func TestRunExportUnavailableInWebTerminal(t *testing.T) {
+	t.Setenv(webTerminalBindEnv, "127.0.0.1")
+	t.Chdir(t.TempDir())
+
+	var output bytes.Buffer
+	input := strings.NewReader(
+		"login Boy\ndemo-student-only\n" +
+			"frs select EF234304 EF234305\n" +
+			"frs plan\n" +
+			"frs\n" +
+			"frs export schedule.txt\n" +
+			"schedule draft\n" +
+			"exit\n")
+	if err := run(input, &output); err != nil {
+		t.Fatal(err)
+	}
+
+	got := output.String()
+	if !strings.Contains(got, "myits> FRS export is available only in the local CLI.\n") {
+		t.Errorf("expected local CLI instruction, got:\n%s", got)
+	}
+	if strings.Contains(got, exportCommand) {
+		t.Errorf("web terminal advertised file export:\n%s", got)
+	}
+	if !strings.Contains(got, exportedAB) {
+		t.Errorf("expected the current draft in the web terminal, got:\n%s", got)
+	}
+	assertNoFile(t, "schedule.txt")
 }

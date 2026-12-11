@@ -95,9 +95,17 @@ func run(input io.Reader, output io.Writer) error {
 					case len(args) >= 2 && args[1] == "reopen":
 						session.reopenSection(output, courses, args[2:])
 					case len(args) >= 2 && args[1] == "export":
-						session.exportDraft(output, courses, args[2:])
+						if fileExportAvailable() {
+							session.exportDraft(output, courses, args[2:])
+						} else {
+							fmt.Fprintln(output, "FRS export is available only in the local CLI.")
+						}
 					default:
-						fmt.Fprintln(output, "Usage: frs catalog | frs select <code...> | frs plan | frs close <section> | frs reopen <section> | frs export <filename.txt>")
+						usage := "Usage: frs catalog | frs select <code...> | frs plan | frs close <section> | frs reopen <section>"
+						if fileExportAvailable() {
+							usage += " | " + exportCommand
+						}
+						fmt.Fprintln(output, usage)
 					}
 				}
 			case "home":
@@ -165,7 +173,9 @@ func printMenu(output io.Writer, account *data.Account) {
 		fmt.Fprintln(output, "  frs catalog - Browse the class catalog")
 		fmt.Fprintln(output, "  frs close <section> - Simulate a full class section")
 		fmt.Fprintln(output, "  frs reopen <section> - Reopen a simulated section")
-		fmt.Fprintln(output, "  frs export <filename.txt> - Export the current FRS draft")
+		if fileExportAvailable() {
+			fmt.Fprintln(output, "  "+exportCommand+" - Export the current FRS draft")
+		}
 		fmt.Fprintln(output, "  schedule [draft] - View the enrolled timetable or FRS draft")
 		fmt.Fprintln(output, "  grades - View grades and transcript")
 		fmt.Fprintln(output, "  attendance - View course attendance")

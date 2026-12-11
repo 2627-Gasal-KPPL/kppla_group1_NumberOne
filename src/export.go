@@ -11,9 +11,20 @@ import (
 	"github.com/2627-Gasal-KPPL/kppla_group1_NumberOne/data"
 )
 
+const (
+	exportCommand      = "frs export <filename.txt>"
+	webTerminalBindEnv = "MYITS_BIND_ADDRESS"
+)
+
+func fileExportAvailable() bool {
+	// The web terminal's systemd unit exports its bind address to ttyd and the CLI.
+	_, webTerminal := os.LookupEnv(webTerminalBindEnv)
+	return !webTerminal
+}
+
 func (s *Session) exportDraft(output io.Writer, courses []data.Course, args []string) {
 	if len(args) != 1 {
-		fmt.Fprintln(output, "Usage: frs export <filename.txt>")
+		fmt.Fprintln(output, "Usage: "+exportCommand)
 		return
 	}
 	entries := s.draftEntries(courses)
