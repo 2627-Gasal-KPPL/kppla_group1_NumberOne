@@ -38,15 +38,7 @@ func (s *Session) showSchedule(output io.Writer, args []string, courses []data.C
 	case len(args) == 1 && args[0] == "draft":
 		title = "[Proposed FRS Draft]"
 		emptyMessage = "No valid FRS draft available. Run: frs plan"
-		if draft := s.Draft; draft != nil && draft.Valid && !draft.Stale {
-			entries = timetableEntries(courses, func(course, section string) bool {
-				code, selected := draft.SectionsByCourse[course]
-				return selected && section == code
-			})
-			if len(entries) != len(draft.SectionsByCourse) {
-				entries = nil
-			}
-		}
+		entries = s.draftEntries(courses)
 	default:
 		fmt.Fprintln(output, "Usage: schedule [draft]")
 		return
@@ -56,6 +48,25 @@ func (s *Session) showSchedule(output io.Writer, args []string, courses []data.C
 		fmt.Fprintln(output, emptyMessage)
 		return
 	}
+	writeTimetable(output, title, entries)
+}
+
+func (s *Session) draftEntries(courses []data.Course) []timetableEntry {
+	draft := s.Draft
+	if draft == nil || !draft.Valid || draft.Stale {
+		return nil
+	}
+	entries := timetableEntries(courses, func(course, section string) bool {
+		code, selected := draft.SectionsByCourse[course]
+		return selected && section == code
+	})
+	if len(entries) != len(draft.SectionsByCourse) {
+		return nil
+	}
+	return entries
+}
+
+func writeTimetable(output io.Writer, title string, entries []timetableEntry) {
 	sortTimetableEntries(entries)
 	fmt.Fprintln(output, title)
 	fmt.Fprintln(output, "Day | Time | Course | Section | Room")
