@@ -52,8 +52,11 @@ func TestCloseSectionReplansDraft(t *testing.T) {
 	var output bytes.Buffer
 	session.closeSection(&output, courses, []string{"EF234304-A"})
 
-	if want := "Closed EF234304-A.\n"; output.String() != want {
-		t.Errorf("output = %q, want %q", output.String(), want)
+	wantOutput := "Closed EF234304-A.\n" +
+		"EF234304: EF234304-A (Monday 08:00-10:30) -> EF234304-B (Tuesday 08:00-10:00)\n" +
+		"EF234305: EF234305-B (Tuesday 08:00-10:00) -> EF234305-A (Monday 08:00-10:30)\n"
+	if output.String() != wantOutput {
+		t.Errorf("output = %q, want %q", output.String(), wantOutput)
 	}
 	if open, ok := session.SectionOverrides["EF234304-A"]; !ok || open {
 		t.Errorf("override = %v, %v; want closed", open, ok)
@@ -81,8 +84,11 @@ func TestReopenSectionRestoresDraft(t *testing.T) {
 	var output bytes.Buffer
 	session.reopenSection(&output, courses, []string{"EF234304-A"})
 
-	if want := "Reopened EF234304-A.\n"; output.String() != want {
-		t.Errorf("output = %q, want %q", output.String(), want)
+	wantOutput := "Reopened EF234304-A.\n" +
+		"EF234304: EF234304-B (Tuesday 08:00-10:00) -> EF234304-A (Monday 08:00-10:30)\n" +
+		"EF234305: EF234305-A (Monday 08:00-10:30) -> EF234305-B (Tuesday 08:00-10:00)\n"
+	if output.String() != wantOutput {
+		t.Errorf("output = %q, want %q", output.String(), wantOutput)
 	}
 	if open, ok := session.SectionOverrides["EF234304-A"]; !ok || !open {
 		t.Errorf("override = %v, %v; want open", open, ok)
@@ -246,11 +252,14 @@ func TestRunCloseReopenFlow(t *testing.T) {
 			"frs plan\n" +
 			"frs close EF234304-A\n" +
 			"schedule draft\n" +
+			"frs catalog\n" +
 			"frs close EF234304-A\n" +
 			"frs close EF234305-A\n" +
 			"schedule draft\n" +
+			"frs plan\n" +
 			"frs reopen EF234304-A\n" +
 			"schedule draft\n" +
+			"frs catalog\n" +
 			"schedule\n" +
 			"logout\n" +
 			"login Yudhistira\ndemo-lecturer-only\n" +
@@ -267,12 +276,18 @@ func TestRunCloseReopenFlow(t *testing.T) {
 		"  frs reopen <section> - Reopen a simulated section\n",
 		"myits> Selected: EF234304, EF234305 (6 SKS).\n",
 		"myits> Monday: 08:00-10:30 EF234304-A (IF-105)\nTuesday: 08:00-10:00 EF234305-B (IF-102)\n",
-		"myits> Closed EF234304-A.\nmyits> [Proposed FRS Draft]\nDay | Time | Course | Section | Room\n" +
+		"myits> Closed EF234304-A.\n" +
+			"EF234304: EF234304-A (Monday 08:00-10:30) -> EF234304-B (Tuesday 08:00-10:00)\n" +
+			"EF234305: EF234305-B (Tuesday 08:00-10:00) -> EF234305-A (Monday 08:00-10:30)\n" +
+			"myits> [Proposed FRS Draft]\nDay | Time | Course | Section | Room\n" +
 			"Monday | 08:00-10:30 | EF234305 | EF234305-A | IF-107\n" +
 			"Tuesday | 08:00-10:00 | EF234304 | EF234304-B | IF-105\nmyits> ",
+		"EF234304-A | Monday 08:00-10:30 | IF-105 | CLOSED",
+		"EF234304-A | Monday 08:00-10:30 | IF-105 | OPEN",
 		"myits> EF234304-A is already closed.\n",
 		"myits> Closed EF234305-A.\nNo conflict-free schedule found for the selected courses.\n" +
-			"myits> No valid FRS draft available. Run: frs plan\n",
+			"myits> No valid FRS draft available. Run: frs plan\n" +
+			"myits> No conflict-free schedule found for the selected courses.\n",
 		"myits> Reopened EF234304-A.\nmyits> [Proposed FRS Draft]\nDay | Time | Course | Section | Room\n" +
 			"Monday | 08:00-10:30 | EF234304 | EF234304-A | IF-105\n" +
 			"Tuesday | 08:00-10:00 | EF234305 | EF234305-B | IF-102\nmyits> ",

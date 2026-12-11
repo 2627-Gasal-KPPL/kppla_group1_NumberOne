@@ -83,7 +83,7 @@ func run(input io.Reader, output io.Writer) error {
 				if session.requireRole(output, data.Student) {
 					switch {
 					case len(args) == 2 && args[1] == "catalog":
-						handleCatalog(output, courses)
+						handleCatalog(output, courses, session.SectionOverrides)
 					case len(args) >= 2 && args[1] == "select":
 						session.selectCourses(output, courses, args[2:])
 					case len(args) == 2 && args[1] == "plan":
