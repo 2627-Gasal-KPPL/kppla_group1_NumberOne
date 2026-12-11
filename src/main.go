@@ -83,15 +83,19 @@ func run(input io.Reader, output io.Writer) error {
 				if session.requireRole(output, data.Student) {
 					switch {
 					case len(args) == 2 && args[1] == "catalog":
-						handleCatalog(output, courses)
+						handleCatalog(output, courses, session.SectionOverrides)
 					case len(args) >= 2 && args[1] == "select":
 						session.selectCourses(output, courses, args[2:])
 					case len(args) == 2 && args[1] == "plan":
 						session.planCourses(output, courses)
 					case len(args) > 2 && args[1] == "plan":
 						fmt.Fprintln(output, "Usage: frs plan")
+					case len(args) >= 2 && args[1] == "close":
+						session.closeSection(output, courses, args[2:])
+					case len(args) >= 2 && args[1] == "reopen":
+						session.reopenSection(output, courses, args[2:])
 					default:
-						fmt.Fprintln(output, "Usage: frs catalog | frs select <code...> | frs plan")
+						fmt.Fprintln(output, "Usage: frs catalog | frs select <code...> | frs plan | frs close <section> | frs reopen <section>")
 					}
 				}
 			case "home":
@@ -157,6 +161,8 @@ func printMenu(output io.Writer, account *data.Account) {
 		fmt.Fprintln(output, "  frs select <code...> - Replace the course selection")
 		fmt.Fprintln(output, "  frs plan - Generate a conflict-free FRS draft")
 		fmt.Fprintln(output, "  frs catalog - Browse the class catalog")
+		fmt.Fprintln(output, "  frs close <section> - Simulate a full class section")
+		fmt.Fprintln(output, "  frs reopen <section> - Reopen a simulated section")
 		fmt.Fprintln(output, "  schedule [draft] - View the enrolled timetable or FRS draft")
 		fmt.Fprintln(output, "  grades - View grades and transcript")
 		fmt.Fprintln(output, "  attendance - View course attendance")

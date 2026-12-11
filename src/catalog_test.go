@@ -29,7 +29,7 @@ func TestLoadCoursesSortedOrder(t *testing.T) {
 
 func TestHandleCatalogEmpty(t *testing.T) {
 	var output bytes.Buffer
-	handleCatalog(&output, nil)
+	handleCatalog(&output, nil, nil)
 
 	want := "No courses available in catalog.\n"
 	if output.String() != want {

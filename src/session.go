@@ -12,6 +12,7 @@ type Session struct {
 	Account           *data.Account
 	SelectedCourses   []string
 	Draft             *FRSDraft
+	SectionOverrides  map[string]bool // section code -> open; absent entries use the catalog
 	ClassroomVerified bool
 }
 
