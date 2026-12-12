@@ -14,7 +14,7 @@ import (
 )
 
 // openClassroom returns false when input ends during verification.
-func (s *Session) openClassroom(scanner *bufio.Scanner, output io.Writer, args []string, courses []data.Course, assignments *[]data.Assignment) bool {
+func (s *Session) openClassroom(scanner *bufio.Scanner, output io.Writer, args []string, courses []data.Course, enrollments map[string][]string, assignments *[]data.Assignment) bool {
 	if len(args) > 0 && args[0] == "publish" {
 		s.publishAssignment(output, args[1:], assignments)
 		return true
@@ -38,8 +38,7 @@ func (s *Session) openClassroom(scanner *bufio.Scanner, output io.Writer, args [
 
 	switch s.Account.Role {
 	case data.Student:
-		fmt.Fprintln(output, "[Classroom Assignments]")
-		fmt.Fprintln(output, "Assignment listing is planned for a later release.")
+		showStudentAssignments(output, courses, enrollments[s.Account.Username], *assignments)
 	case data.Lecturer:
 		fmt.Fprintln(output, "[Lecturer Classroom]")
 		showTeachingCourses(output, courses, s.Account.TeachingCourses)

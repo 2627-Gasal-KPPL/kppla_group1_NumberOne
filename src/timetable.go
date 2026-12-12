@@ -98,3 +98,13 @@ func timetableEntries(courses []data.Course, includes func(course, section strin
 	}
 	return entries
 }
+
+func enrolledCourseCodes(courses []data.Course, enrolled []string) map[string]bool {
+	enrolledCourses := make(map[string]bool)
+	for _, entry := range timetableEntries(courses, func(_, section string) bool {
+		return slices.Contains(enrolled, section)
+	}) {
+		enrolledCourses[entry.course] = true
+	}
+	return enrolledCourses
+}

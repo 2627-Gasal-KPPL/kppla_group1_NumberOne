@@ -58,6 +58,8 @@ func TestRunClassroomVerifiesEachSignedInSession(t *testing.T) {
 		"Lecturer menu\nTaught courses:\n  EF234307 - Konsep Pengembangan Perangkat Lunak\n",
 		"[Lecturer Classroom]\nTaught courses:\n  EF234307 - Konsep Pengembangan Perangkat Lunak\n" + publishCommand,
 		"myits> Published Review a pull request for EF234307 (due 2026-12-16).\nmyits> Signed out.\n",
+		"Code: [Classroom Assignments]\nCourse | Assignment | Due date\n" +
+			"EF234307 | Read the sprint plan | 2026-12-14\nEF234307 | Review a pull request | 2026-12-16\n",
 		"myits> Command available to lecturers only.\n",
 	} {
 		if !strings.Contains(got, want) {
