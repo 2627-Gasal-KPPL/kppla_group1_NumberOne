@@ -182,6 +182,9 @@
       ]
     }
   ],
+  "assignments": [
+    {"course_code": "EF234307", "title": "Read the sprint plan", "due_date": "2026-12-14", "open": true}
+  ],
   "enrolled": {
     "Boy": ["EF234301-B", "EF234302-A", "EF234307-A"]
   },

@@ -31,6 +31,10 @@ func run(input io.Reader, output io.Writer) error {
 	if err != nil {
 		return err
 	}
+	assignments, err := data.LoadAssignments()
+	if err != nil {
+		return err
+	}
 	attendance, err := data.LoadAttendance()
 	if err != nil {
 		return err
@@ -67,7 +71,7 @@ func run(input io.Reader, output io.Writer) error {
 
 		switch command {
 		case "help":
-			printMenu(output, session.Account)
+			printMenu(output, session.Account, courses)
 		case "exit":
 			fmt.Fprintln(output, "Goodbye.")
 			return nil
@@ -76,7 +80,7 @@ func run(input io.Reader, output io.Writer) error {
 		default:
 			switch args[0] {
 			case "login":
-				if !session.login(scanner, output, accounts, args[1:]) {
+				if !session.login(scanner, output, accounts, courses, args[1:]) {
 					return scanner.Err()
 				}
 			case "frs":
@@ -118,7 +122,7 @@ func run(input io.Reader, output io.Writer) error {
 				}
 				account := session.Account
 				fmt.Fprintf(output, "%s (%s) - %s, Semester %d\n", account.Name, account.ID, account.Program, account.Semester)
-				printMenu(output, account)
+				printMenu(output, account, courses)
 			case "schedule", "grades", "attendance":
 				if !session.requireRole(output, data.Student) {
 					continue
@@ -137,7 +141,7 @@ func run(input io.Reader, output io.Writer) error {
 					showAttendance(output, courses, enrollments[username], attendance[username])
 				}
 			case "classroom":
-				if !session.openClassroom(scanner, output, args[1:]) {
+				if !session.openClassroom(scanner, output, args[1:], courses, &assignments) {
 					return scanner.Err()
 				}
 			default:
@@ -156,7 +160,7 @@ func isTerminal(stream any) bool {
 	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }
 
-func printMenu(output io.Writer, account *data.Account) {
+func printMenu(output io.Writer, account *data.Account, courses []data.Course) {
 	if account == nil {
 		fmt.Fprintln(output, "  help - Show available commands")
 		fmt.Fprintln(output, "  login <demo-user> - Sign in to a demo account")
@@ -182,6 +186,7 @@ func printMenu(output io.Writer, account *data.Account) {
 		fmt.Fprintln(output, "  classroom - View course assignments")
 	case data.Lecturer:
 		fmt.Fprintln(output, "Lecturer menu")
+		showTeachingCourses(output, courses, account.TeachingCourses)
 		fmt.Fprintln(output, "  classroom - View taught courses and publish assignments")
 	}
 	fmt.Fprintln(output, "  help - Show available commands")
