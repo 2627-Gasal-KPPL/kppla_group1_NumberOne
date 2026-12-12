@@ -185,6 +185,12 @@
   "enrolled": {
     "Boy": ["EF234301-B", "EF234302-A", "EF234307-A"]
   },
+  "grades": {
+    "Boy": [
+      {"semester": 2, "course_code": "EF234302", "grade": "AB", "points": 3.5},
+      {"semester": 3, "course_code": "EF234307", "grade": "A", "points": 4.0}
+    ]
+  },
   "attendance": {
     "Boy": [
       {"course_code": "EF234301", "attended": 0, "held": 0},
