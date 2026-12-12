@@ -39,6 +39,10 @@ func run(input io.Reader, output io.Writer) error {
 	if err != nil {
 		return err
 	}
+	grades, err := data.LoadGrades()
+	if err != nil {
+		return err
+	}
 
 	fmt.Fprintln(output, "myITS-v2")
 	scanner := bufio.NewScanner(input)
@@ -132,7 +136,7 @@ func run(input io.Reader, output io.Writer) error {
 				case "schedule":
 					session.showSchedule(output, args[1:], courses, enrollments[username])
 				case "grades":
-					fmt.Fprintln(output, "grades is planned for a later release.")
+					showGrades(output, args[1:], courses, grades[username], session.Account.Semester)
 				case "attendance":
 					if len(args) != 1 {
 						fmt.Fprintln(output, "Usage: attendance")
@@ -181,7 +185,7 @@ func printMenu(output io.Writer, account *data.Account, courses []data.Course) {
 			fmt.Fprintln(output, "  "+exportCommand+" - Export the current FRS draft")
 		}
 		fmt.Fprintln(output, "  schedule [draft] - View the enrolled timetable or FRS draft")
-		fmt.Fprintln(output, "  grades - View grades and transcript")
+		fmt.Fprintln(output, "  grades [semester|all] - View grades and transcript")
 		fmt.Fprintln(output, "  attendance - View course attendance")
 		fmt.Fprintln(output, "  classroom - View course assignments")
 	case data.Lecturer:
