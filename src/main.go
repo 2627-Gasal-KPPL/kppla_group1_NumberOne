@@ -141,7 +141,7 @@ func run(input io.Reader, output io.Writer) error {
 					showAttendance(output, courses, enrollments[username], attendance[username])
 				}
 			case "classroom":
-				if !session.openClassroom(scanner, output, args[1:], courses, &assignments) {
+				if !session.openClassroom(scanner, output, args[1:], courses, enrollments, &assignments) {
 					return scanner.Err()
 				}
 			default:

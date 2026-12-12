@@ -3,18 +3,12 @@ package main
 import (
 	"fmt"
 	"io"
-	"slices"
 
 	"github.com/2627-Gasal-KPPL/kppla_group1_NumberOne/data"
 )
 
 func showAttendance(output io.Writer, courses []data.Course, enrolled []string, records []data.AttendanceRecord) {
-	enrolledCourses := make(map[string]bool)
-	for _, entry := range timetableEntries(courses, func(_, section string) bool {
-		return slices.Contains(enrolled, section)
-	}) {
-		enrolledCourses[entry.course] = true
-	}
+	enrolledCourses := enrolledCourseCodes(courses, enrolled)
 
 	byCourse := make(map[string]data.AttendanceRecord)
 	for _, record := range records {
