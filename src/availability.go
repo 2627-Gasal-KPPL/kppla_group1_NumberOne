@@ -74,7 +74,11 @@ func (s *Session) replanDraft(output io.Writer, courses []data.Course) {
 	if previous == nil {
 		return
 	}
-	if !s.refreshDraft(output, courses) || !previous.Valid || previous.Stale {
+	if err := s.refreshDraft(courses); err != nil {
+		fmt.Fprintf(output, "No valid FRS draft available: %v.\n", err)
+		return
+	}
+	if !previous.Valid || previous.Stale {
 		return
 	}
 
