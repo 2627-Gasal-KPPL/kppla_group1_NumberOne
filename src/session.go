@@ -23,7 +23,7 @@ type FRSDraft struct {
 }
 
 // login returns false when the passphrase input ends or fails.
-func (s *Session) login(scanner *bufio.Scanner, output io.Writer, accounts []data.Account, args []string) bool {
+func (s *Session) login(scanner *bufio.Scanner, output io.Writer, accounts []data.Account, courses []data.Course, args []string) bool {
 	if s.Account != nil {
 		fmt.Fprintf(output, "Already signed in as %s. Run logout first.\n", s.Account.Username)
 		return true
@@ -43,7 +43,7 @@ func (s *Session) login(scanner *bufio.Scanner, output io.Writer, accounts []dat
 		if account.Username == args[0] && account.Passphrase == passphrase {
 			s.Account = account
 			fmt.Fprintf(output, "Signed in as %s (%s).\n", account.Name, account.Role)
-			printMenu(output, account)
+			printMenu(output, account, courses)
 			return true
 		}
 	}
