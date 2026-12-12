@@ -194,7 +194,7 @@ func TestAvailabilityFailureInvalidatesDraftAndReopenRecovers(t *testing.T) {
 	output.Reset()
 	session.closeSection(&output, courses, []string{"EF234305-A"})
 
-	want := "Closed EF234305-A.\nNo conflict-free schedule found for the selected courses.\n"
+	want := "Closed EF234305-A.\nNo valid FRS draft available: all combinations of open sections have timetable conflicts.\n"
 	if output.String() != want {
 		t.Errorf("output = %q, want %q", output.String(), want)
 	}
@@ -216,6 +216,25 @@ func TestAvailabilityFailureInvalidatesDraftAndReopenRecovers(t *testing.T) {
 	wantSections := map[string]string{"EF234304": "EF234304-A", "EF234305": "EF234305-B"}
 	if session.Draft == nil || !session.Draft.Valid || session.Draft.Stale || !maps.Equal(session.Draft.SectionsByCourse, wantSections) {
 		t.Errorf("draft = %+v, want %v", session.Draft, wantSections)
+	}
+}
+
+func TestClosingLastOpenSectionExplainsUnavailableDraft(t *testing.T) {
+	courses := availabilityCourses(t)
+	session := Session{SelectedCourses: []string{"EF234304"}}
+	var output bytes.Buffer
+
+	session.closeSection(&output, courses, []string{"EF234304-B"})
+	session.planCourses(&output, courses)
+	output.Reset()
+	session.closeSection(&output, courses, []string{"EF234304-A"})
+
+	want := "Closed EF234304-A.\nNo valid FRS draft available: no open sections for EF234304.\n"
+	if output.String() != want {
+		t.Errorf("output = %q, want %q", output.String(), want)
+	}
+	if session.Draft == nil || session.Draft.Valid {
+		t.Fatalf("draft = %+v, want an invalid draft", session.Draft)
 	}
 }
 
@@ -285,7 +304,7 @@ func TestRunCloseReopenFlow(t *testing.T) {
 		"EF234304-A | Monday 08:00-10:30 | IF-105 | CLOSED",
 		"EF234304-A | Monday 08:00-10:30 | IF-105 | OPEN",
 		"myits> EF234304-A is already closed.\n",
-		"myits> Closed EF234305-A.\nNo conflict-free schedule found for the selected courses.\n" +
+		"myits> Closed EF234305-A.\nNo valid FRS draft available: all combinations of open sections have timetable conflicts.\n" +
 			"myits> No valid FRS draft available. Run: frs plan\n" +
 			"myits> No conflict-free schedule found for the selected courses.\n",
 		"myits> Reopened EF234304-A.\nmyits> [Proposed FRS Draft]\nDay | Time | Course | Section | Room\n" +

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"slices"
@@ -9,7 +10,7 @@ import (
 	"github.com/2627-Gasal-KPPL/kppla_group1_NumberOne/data"
 )
 
-func solvePlan(courses []data.Course, selected []string, overrides map[string]bool) (map[string]string, bool) {
+func solvePlan(courses []data.Course, selected []string, overrides map[string]bool) (map[string]string, error) {
 	byCode := make(map[string]data.Course, len(courses))
 	for _, course := range courses {
 		byCode[course.Code] = course
@@ -19,7 +20,7 @@ func solvePlan(courses []data.Course, selected []string, overrides map[string]bo
 	for _, code := range selected {
 		course, ok := byCode[code]
 		if !ok {
-			return nil, false
+			return nil, fmt.Errorf("course %s is missing from the catalog", code)
 		}
 		open := make([]data.Section, 0, len(course.Sections))
 		for _, section := range course.Sections {
@@ -28,7 +29,7 @@ func solvePlan(courses []data.Course, selected []string, overrides map[string]bo
 			}
 		}
 		if len(open) == 0 {
-			return nil, false
+			return nil, fmt.Errorf("no open sections for %s", code)
 		}
 		slices.SortFunc(open, func(a, b data.Section) int {
 			return strings.Compare(a.Code, b.Code)
@@ -57,31 +58,30 @@ func solvePlan(courses []data.Course, selected []string, overrides map[string]bo
 		return false
 	}
 	if !place(0) {
-		return nil, false
+		return nil, errors.New("all combinations of open sections have timetable conflicts")
 	}
 
 	sectionsByCourse := make(map[string]string, len(selected))
 	for i, code := range selected {
 		sectionsByCourse[code] = chosen[i].Code
 	}
-	return sectionsByCourse, true
+	return sectionsByCourse, nil
 }
 
 func sectionsOverlap(a, b data.Section) bool {
 	return a.Day == b.Day && a.Start < b.End && b.Start < a.End
 }
 
-func (s *Session) refreshDraft(output io.Writer, courses []data.Course) bool {
-	sectionsByCourse, ok := solvePlan(courses, s.SelectedCourses, s.SectionOverrides)
-	if !ok {
+func (s *Session) refreshDraft(courses []data.Course) error {
+	sectionsByCourse, err := solvePlan(courses, s.SelectedCourses, s.SectionOverrides)
+	if err != nil {
 		if s.Draft != nil {
 			s.Draft.Valid = false
 		}
-		fmt.Fprintln(output, "No conflict-free schedule found for the selected courses.")
-		return false
+		return err
 	}
 	s.Draft = &FRSDraft{SectionsByCourse: sectionsByCourse, Valid: true}
-	return true
+	return nil
 }
 
 func (s *Session) planCourses(output io.Writer, courses []data.Course) {
@@ -91,7 +91,8 @@ func (s *Session) planCourses(output io.Writer, courses []data.Course) {
 		return
 	}
 
-	if !s.refreshDraft(output, courses) {
+	if err := s.refreshDraft(courses); err != nil {
+		fmt.Fprintln(output, "No conflict-free schedule found for the selected courses.")
 		return
 	}
 

@@ -39,9 +39,9 @@ func TestSolvePlanUsesSelectionAndSectionOrder(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got, ok := solvePlan(courses, test.selected, nil)
-			if !ok {
-				t.Fatalf("solvePlan reported no valid schedule for %v", test.selected)
+			got, err := solvePlan(courses, test.selected, nil)
+			if err != nil {
+				t.Fatalf("solvePlan for %v: %v", test.selected, err)
 			}
 			if !maps.Equal(got, test.want) {
 				t.Errorf("solvePlan = %v, want %v", got, test.want)
@@ -64,9 +64,9 @@ func TestSolvePlanBacktracksAndAllowsBackToBackSections(t *testing.T) {
 		}},
 	}
 
-	got, ok := solvePlan(courses, []string{"AAA", "BBB", "CCC"}, nil)
-	if !ok {
-		t.Fatal("solvePlan reported no valid schedule")
+	got, err := solvePlan(courses, []string{"AAA", "BBB", "CCC"}, nil)
+	if err != nil {
+		t.Fatal(err)
 	}
 	want := map[string]string{"AAA": "AAA-B", "BBB": "BBB-A", "CCC": "CCC-A"}
 	if !maps.Equal(got, want) {
@@ -85,9 +85,9 @@ func TestSolvePlanSkipsClosedSections(t *testing.T) {
 		}},
 	}
 
-	got, ok := solvePlan(courses, []string{"AAA", "BBB"}, nil)
-	if !ok {
-		t.Fatal("solvePlan reported no valid schedule")
+	got, err := solvePlan(courses, []string{"AAA", "BBB"}, nil)
+	if err != nil {
+		t.Fatal(err)
 	}
 	want := map[string]string{"AAA": "AAA-B", "BBB": "BBB-A"}
 	if !maps.Equal(got, want) {
@@ -104,7 +104,7 @@ func TestSolvePlanRejectsImpossibleSelections(t *testing.T) {
 			{Code: "BBB-A", Day: "Monday", Start: "09:00", End: "11:00", Open: true},
 		}},
 	}
-	if got, ok := solvePlan(overlapping, []string{"AAA", "BBB"}, nil); ok {
+	if got, err := solvePlan(overlapping, []string{"AAA", "BBB"}, nil); err == nil {
 		t.Errorf("solvePlan = %v, want no schedule for overlapping sections", got)
 	}
 
@@ -113,14 +113,14 @@ func TestSolvePlanRejectsImpossibleSelections(t *testing.T) {
 			{Code: "AAA-A", Day: "Monday", Start: "08:00", End: "10:00", Open: false},
 		}},
 	}
-	if got, ok := solvePlan(closed, []string{"AAA"}, nil); ok {
+	if got, err := solvePlan(closed, []string{"AAA"}, nil); err == nil {
 		t.Errorf("solvePlan = %v, want no schedule when every section is closed", got)
 	}
 
 	known := []data.Course{{Code: "AAA", Sections: []data.Section{
 		{Code: "AAA-A", Day: "Monday", Start: "08:00", End: "10:00", Open: true},
 	}}}
-	if got, ok := solvePlan(known, []string{"AAA", "UNKNOWN"}, nil); ok {
+	if got, err := solvePlan(known, []string{"AAA", "UNKNOWN"}, nil); err == nil {
 		t.Errorf("solvePlan = %v, want no schedule for an unknown course", got)
 	}
 }
