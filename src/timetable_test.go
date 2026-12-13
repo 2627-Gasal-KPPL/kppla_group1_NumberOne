@@ -18,7 +18,10 @@ func TestRunScheduleUsesStudentEnrollment(t *testing.T) {
 	got := output.String()
 	for _, want := range []string{
 		"myits> Please sign in first: login <demo-user>\n",
-		"myits> [Enrolled Timetable]\nDay | Time | Course | Section | Room\nMonday | 12:30-14:10 | EF234307 | EF234307-A | IF-105\nmyits> ",
+		"myits> [Enrolled Timetable]\nDay | Time | Course | Section | Room\n" +
+			"Monday | 08:00-10:00 | EF234302 | EF234302-A | IF-101\n" +
+			"Monday | 12:30-14:10 | EF234307 | EF234307-A | IF-105\n" +
+			"Wednesday | 09:40-12:10 | EF234301 | EF234301-B | IF-309\nmyits> ",
 		"myits> No valid FRS draft available. Run: frs plan\n",
 		"myits> Usage: schedule [draft]\n",
 		"myits> Command available to students only.\n",

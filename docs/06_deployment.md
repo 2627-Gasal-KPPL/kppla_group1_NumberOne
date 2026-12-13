@@ -2,6 +2,8 @@
 
 The demo runs at [cli.boysteven.com](https://cli.boysteven.com/). Caddy terminates HTTPS and forwards browser sessions to `ttyd`, which starts a fresh myITS-v2 process for each connection. Use the fictional accounts in the [README](../README.md).
 
+The web terminal displays the current FRS draft with `schedule draft`. To save the draft as a file on your own computer, run the local CLI and use `frs export schedule.txt`. The CLI uses the service's `MYITS_BIND_ADDRESS` environment variable to disable file exports in web sessions.
+
 ## Release a change
 
 Open a pull request to `staging` and check the `build` job. Promote the reviewed changes through a pull request from `staging` to `prod`. A push to `prod` runs the Go tests, builds a Linux AMD64 binary from `./src`, and smoke-tests that exact binary. The deployment job then streams the artifact over SSH, verifies its checksum, and updates the active release.

@@ -4,6 +4,24 @@
 
 The Student and Lecturer are fictional accounts. Both roles sign in before using protected commands and complete the Classroom demo code prompt once per signed-in session. Publishing an assignment changes the shared data in the running CLI, so the student can see it after a role switch.
 
+## Use-case summary
+
+| ID | Actor | Goal | Main flow and result | Alternate flow |
+| --- | --- | --- | --- | --- |
+| [UC01](#uc01-browse-the-class-catalog) | Student | Browse the class catalog | Run `frs catalog`. The CLI shows course and section codes, credits, day, time, and room. | If the catalog is empty, the CLI reports that there are no courses. |
+| [UC02](#uc02-select-courses) | Student | Replace the course selection | Run `frs select <code...>`. The CLI saves the valid selection, shows total credits, and marks an existing draft stale if the selection changes. | Empty input, unknown codes, and duplicates leave the prior selection and draft in place. |
+| [UC03](#uc03-generate-an-frs-draft) | Student | Generate a conflict-free draft | Run `frs plan` after selecting courses. The CLI chooses one open section per course and displays the draft by day. | An empty selection prompts the student to select courses. An impossible combination leaves no valid draft. |
+| [UC04](#uc04-simulate-a-section-closing-or-reopening) | Student | Simulate a section closing or reopening | Run `frs close <section>` or `frs reopen <section>`. The CLI updates availability, recalculates an existing draft, and reports changes. | An unknown or repeated change is rejected. If no combination works after a valid change, the draft becomes invalid. |
+| [UC05](#uc05-export-the-frs-draft) | Student | Export the current FRS draft | Run `frs export schedule.txt` in the local CLI. A valid draft is written with each class's course, section, day, time, and room. | The CLI rejects missing, stale, or invalid drafts and keeps existing files intact. |
+| [UC06](#uc06-view-the-student-home) | Student | View the demo profile | Run `home` after signing in. The CLI shows the student's name, ID, study program, semester, and available commands. | A signed-out user is prompted to sign in. |
+| [UC07](#uc07-view-a-timetable) | Student | View the enrolled or proposed timetable | Run `schedule` for enrolled classes or `schedule draft` for the current FRS plan. The CLI sorts the chosen timetable by day and start time. | The CLI shows an empty state for no enrolled classes and rejects an unavailable draft. |
+| [UC08](#uc08-view-grades-or-transcript) | Student | View grades or the transcript | Run `grades`, `grades <semester>`, or `grades all`. The CLI shows the latest semester, the requested semester, or the transcript with a credit-weighted GPA. | An unknown semester and a semester with no grades produce distinct messages. |
+| [UC09](#uc09-view-attendance) | Student | View course attendance | Run `attendance`. The CLI shows attended sessions, held sessions, and attendance percentages for enrolled courses. | Zero held sessions show a placeholder. An empty record shows an empty state. |
+| [UC10](#uc10-view-classroom-assignments) | Student | View open Classroom assignments | Run `classroom`. After verification, the CLI lists open assignments for enrolled courses in due-date order. | An unverified session starts UC12. If no assignments match, the CLI shows an empty state. |
+| [UC11](#uc11-sign-in-or-out) | Student, Lecturer | Start or end an account session | Run `login <demo-user>` and enter the passphrase to open the role's menu. Run `logout` to clear the account session. | Invalid credentials leave the user signed out. Protected commands check the current identity and role. |
+| [UC12](#uc12-verify-classroom-access) | Student, Lecturer | Unlock Classroom for the current session | Open `classroom` and enter the six-digit code above the prompt. The CLI opens the view for the current role. | An incorrect code allows a retry. Cancelling leaves Classroom locked. |
+| [UC13](#uc13-view-courses-and-publish-an-assignment) | Lecturer | Publish an assignment for a taught course | Verify Classroom and run `classroom publish <course-code> <YYYY-MM-DD> <title...>`. An enrolled student can see the assignment in the same running CLI. | A wrong role, unverified session, unassigned course, invalid date, or blank title is rejected. |
+
 ## UC01 Browse the class catalog
 
 - **Actor** Student
@@ -22,7 +40,7 @@ The Student and Lecturer are fictional accounts. Both roles sign in before using
 - **Requirement** R2
 - **Precondition** The student is signed in and has course codes from the catalog.
 
-1. The student enters `frs select EF234307 EF234302`.
+1. The student enters `frs select <class1> <class2> ... <classn>` (e.g. `frs select EF234307 EF234302`).
 2. The CLI checks each code against the catalog and checks for duplicates.
 3. It replaces the selection, displays the accepted courses and total credits, and marks any previous draft stale if the selection changed.
 
@@ -40,15 +58,15 @@ The Student and Lecturer are fictional accounts. Both roles sign in before using
 
 **Alternate flow** An empty selection prompts the student to select courses. If no combination works, the CLI reports the conflict and leaves no valid draft.
 
-## UC04 Simulate a section closing or reopening
+## UC04 Close or reopen section
 
 - **Actor** Student
 - **Requirement** R4
-- **Precondition** The student is signed in and knows the section code.
+- **Precondition** The student is signed in and has planned multiple courses with the bundled catalog.
 
-1. The student runs `frs close BD-A` to simulate a full section.
-2. The CLI marks the section closed and recalculates the current FRS draft if one exists.
-3. It lists which courses changed sections and times. The student can use `frs reopen BD-A` to restore the option.
+1. The student runs `frs close <section>` (e.g. `EF234304-A`) to close a section or `frs reopen <section>` to reopen a section.
+2. The CLI marks the section as the student requested and recalculates the current FRS draft if one exists.
+3. The CLI lists which courses changed sections and times due to the recalculation.
 
 **Alternate flow** An unknown code or repeated state change gets a clear message. If no combination works after a valid closure, the existing draft becomes invalid.
 
@@ -58,7 +76,7 @@ The Student and Lecturer are fictional accounts. Both roles sign in before using
 - **Requirement** R5
 - **Precondition** The current session contains a valid FRS draft.
 
-1. The student runs `frs export schedule.txt`.
+1. The student runs `frs export <filename>`.
 2. The CLI writes each course, section, day, time, and room to the text file.
 3. It reports the output location.
 

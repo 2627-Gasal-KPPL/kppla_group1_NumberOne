@@ -182,7 +182,23 @@
       ]
     }
   ],
+  "assignments": [
+    {"course_code": "EF234307", "title": "Read the sprint plan", "due_date": "2026-12-14", "open": true}
+  ],
   "enrolled": {
-    "Boy": ["EF234307-A"]
+    "Boy": ["EF234301-B", "EF234302-A", "EF234307-A"]
+  },
+  "grades": {
+    "Boy": [
+      {"semester": 2, "course_code": "EF234302", "grade": "AB", "points": 3.5},
+      {"semester": 3, "course_code": "EF234307", "grade": "A", "points": 4.0}
+    ]
+  },
+  "attendance": {
+    "Boy": [
+      {"course_code": "EF234301", "attended": 0, "held": 0},
+      {"course_code": "EF234302", "attended": 7, "held": 8},
+      {"course_code": "EF234307", "attended": 8, "held": 8}
+    ]
   }
 }

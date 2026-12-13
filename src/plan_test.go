@@ -39,9 +39,9 @@ func TestSolvePlanUsesSelectionAndSectionOrder(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got, ok := solvePlan(courses, test.selected)
-			if !ok {
-				t.Fatalf("solvePlan reported no valid schedule for %v", test.selected)
+			got, err := solvePlan(courses, test.selected, nil)
+			if err != nil {
+				t.Fatalf("solvePlan for %v: %v", test.selected, err)
 			}
 			if !maps.Equal(got, test.want) {
 				t.Errorf("solvePlan = %v, want %v", got, test.want)
@@ -64,9 +64,9 @@ func TestSolvePlanBacktracksAndAllowsBackToBackSections(t *testing.T) {
 		}},
 	}
 
-	got, ok := solvePlan(courses, []string{"AAA", "BBB", "CCC"})
-	if !ok {
-		t.Fatal("solvePlan reported no valid schedule")
+	got, err := solvePlan(courses, []string{"AAA", "BBB", "CCC"}, nil)
+	if err != nil {
+		t.Fatal(err)
 	}
 	want := map[string]string{"AAA": "AAA-B", "BBB": "BBB-A", "CCC": "CCC-A"}
 	if !maps.Equal(got, want) {
@@ -85,9 +85,9 @@ func TestSolvePlanSkipsClosedSections(t *testing.T) {
 		}},
 	}
 
-	got, ok := solvePlan(courses, []string{"AAA", "BBB"})
-	if !ok {
-		t.Fatal("solvePlan reported no valid schedule")
+	got, err := solvePlan(courses, []string{"AAA", "BBB"}, nil)
+	if err != nil {
+		t.Fatal(err)
 	}
 	want := map[string]string{"AAA": "AAA-B", "BBB": "BBB-A"}
 	if !maps.Equal(got, want) {
@@ -104,7 +104,7 @@ func TestSolvePlanRejectsImpossibleSelections(t *testing.T) {
 			{Code: "BBB-A", Day: "Monday", Start: "09:00", End: "11:00", Open: true},
 		}},
 	}
-	if got, ok := solvePlan(overlapping, []string{"AAA", "BBB"}); ok {
+	if got, err := solvePlan(overlapping, []string{"AAA", "BBB"}, nil); err == nil {
 		t.Errorf("solvePlan = %v, want no schedule for overlapping sections", got)
 	}
 
@@ -113,14 +113,14 @@ func TestSolvePlanRejectsImpossibleSelections(t *testing.T) {
 			{Code: "AAA-A", Day: "Monday", Start: "08:00", End: "10:00", Open: false},
 		}},
 	}
-	if got, ok := solvePlan(closed, []string{"AAA"}); ok {
+	if got, err := solvePlan(closed, []string{"AAA"}, nil); err == nil {
 		t.Errorf("solvePlan = %v, want no schedule when every section is closed", got)
 	}
 
 	known := []data.Course{{Code: "AAA", Sections: []data.Section{
 		{Code: "AAA-A", Day: "Monday", Start: "08:00", End: "10:00", Open: true},
 	}}}
-	if got, ok := solvePlan(known, []string{"AAA", "UNKNOWN"}); ok {
+	if got, err := solvePlan(known, []string{"AAA", "UNKNOWN"}, nil); err == nil {
 		t.Errorf("solvePlan = %v, want no schedule for an unknown course", got)
 	}
 }
@@ -169,8 +169,8 @@ func TestPlanFailureLeavesNoValidDraft(t *testing.T) {
 
 	var output bytes.Buffer
 	session.planCourses(&output, courses)
-	if session.Draft != nil {
-		t.Errorf("conflicting plan kept a draft: %+v", session.Draft)
+	if session.Draft == nil || session.Draft.Valid {
+		t.Errorf("conflicting plan should keep an invalid draft for availability changes: %+v", session.Draft)
 	}
 	if want := "No conflict-free schedule found for the selected courses.\n"; output.String() != want {
 		t.Errorf("output = %q, want %q", output.String(), want)
