@@ -40,7 +40,7 @@ The Student and Lecturer are fictional accounts. Both roles sign in before using
 - **Requirement** R2
 - **Precondition** The student is signed in and has course codes from the catalog.
 
-1. The student enters `frs select EF234307 EF234302`.
+1. The student enters `frs select <class1> <class2> ... <classn>` (e.g. `frs select EF234307 EF234302`).
 2. The CLI checks each code against the catalog and checks for duplicates.
 3. It replaces the selection, displays the accepted courses and total credits, and marks any previous draft stale if the selection changed.
 
@@ -58,15 +58,15 @@ The Student and Lecturer are fictional accounts. Both roles sign in before using
 
 **Alternate flow** An empty selection prompts the student to select courses. If no combination works, the CLI reports the conflict and leaves no valid draft.
 
-## UC04 Simulate a section closing or reopening
+## UC04 Close or reopen section
 
 - **Actor** Student
 - **Requirement** R4
-- **Precondition** The student is signed in and knows the section code.
+- **Precondition** The student is signed in and has planned multiple courses with the bundled catalog.
 
-1. The student runs `frs close BD-A` to simulate a full section.
-2. The CLI marks the section closed and recalculates the current FRS draft if one exists.
-3. It lists which courses changed sections and times. The student can use `frs reopen BD-A` to restore the option.
+1. The student runs `frs close <section>` (e.g. `EF234304-A`) to close a section or `frs reopen <section>` to reopen a section.
+2. The CLI marks the section as the student requested and recalculates the current FRS draft if one exists.
+3. The CLI lists which courses changed sections and times due to the recalculation.
 
 **Alternate flow** An unknown code or repeated state change gets a clear message. If no combination works after a valid closure, the existing draft becomes invalid.
 
@@ -76,7 +76,7 @@ The Student and Lecturer are fictional accounts. Both roles sign in before using
 - **Requirement** R5
 - **Precondition** The current session contains a valid FRS draft.
 
-1. The student runs `frs export schedule.txt`.
+1. The student runs `frs export <filename>`.
 2. The CLI writes each course, section, day, time, and room to the text file.
 3. It reports the output location.
 
