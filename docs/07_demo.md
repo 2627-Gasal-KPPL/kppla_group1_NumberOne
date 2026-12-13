@@ -4,13 +4,13 @@ Buka [PowerPoint](slides.pptx) atau [PDF](slides.pdf), lalu jalankan `go run ./s
 
 | Waktu | Pembicara | Bagian |
 | --- | --- | --- |
-| 0:00 sampai 2:00 | Boy | Slide 1 sampai 5. Perkenalkan proyek, fitur tiap peran, dan hubungan R1 sampai R13 dengan use case. |
-| 2:00 sampai 3:00 | Yudhistira | Slide 6 dan 7. Jelaskan kenapa tim memakai Go, memisahkan logika per fitur, dan menyimpan tugas dalam satu proses CLI. |
-| 3:00 sampai 4:30 | Yudhistira | Slide 8. Tunjukkan input salah dan perubahan dua kelas di draft FRS. |
-| 4:30 sampai 6:15 | Boy dan Yudhistira | Slide 9. Yudhistira menerbitkan tugas sebagai dosen. Boy membuka tugas sebagai mahasiswa di CLI yang sama. |
-| 6:15 sampai 7:45 | Boy dan Yudhistira | Slide 10 sampai 13. Tunjukkan hasil tes, alur tiket ke PR, dan satu contoh kontribusi dari masing-masing akun. |
+| 0:00 sampai 2:45 | Boy | Slide 1 sampai 7. Perkenalkan proyek, fitur tiap peran, dan tabel UC01 sampai UC13. Hubungkan kebutuhan R1 sampai R13 dengan tabel use case. |
+| 2:45 sampai 3:45 | Yudhistira | Slide 8 dan 9. Jelaskan kenapa tim memakai Go, memisahkan logika per fitur, dan menyimpan tugas dalam satu proses CLI. |
+| 3:45 sampai 5:15 | Yudhistira | Slide 10. Tunjukkan input salah dan perubahan dua kelas di draft FRS. |
+| 5:15 sampai 7:00 | Boy dan Yudhistira | Slide 11. Yudhistira menerbitkan tugas sebagai dosen. Boy membuka tugas sebagai mahasiswa di CLI yang sama. |
+| 7:00 sampai 8:30 | Boy dan Yudhistira | Slide 12 sampai 15. Tunjukkan hasil tes, alur tiket ke PR, dan satu contoh kontribusi dari masing-masing akun. |
 
-## Slide 8 · Simulasi FRS
+## Slide 10 · Simulasi FRS
 
 1. Login sebagai `Boy`, lalu jalankan perintah berikut.
 
@@ -26,7 +26,7 @@ Buka [PowerPoint](slides.pptx) atau [PDF](slides.pdf), lalu jalankan `go run ./s
 3. Jalankan `frs close EF234304-A`, lalu `schedule draft`. Gunakan tabel pada slide untuk membandingkan kedua hasil. Draft baru memuat `EF234305-A` pada Senin dan `EF234304-B` pada Selasa.
 4. Jika waktu cukup, jalankan `frs export schedule.txt`. Jalankan `logout` untuk menyerahkan terminal ke bagian Classroom.
 
-## Slide 9 · Classroom lintas peran
+## Slide 11 · Classroom lintas peran
 
 1. Login sebagai `Yudhistira` dan jalankan `classroom`. Tunjukkan bahwa baris `Demo authenticator code` berada tepat di atas `Code:`. Masukkan angka yang tampil saat itu, termasuk nol di depan jika ada.
 2. Tunjukkan mata kuliah `EF234307` pada tampilan dosen, lalu terbitkan tugas.
@@ -40,7 +40,7 @@ Buka [PowerPoint](slides.pptx) atau [PDF](slides.pdf), lalu jalankan `go run ./s
 
 Jika verifikasi dibatalkan, buka `classroom` lagi. Jika proses CLI ditutup, jalankan ulang bagian dosen agar tugas ditambahkan kembali ke dalam memori proses yang baru.
 
-## Slide 13 · Telusuri kebutuhan ke kode dan tes
+## Slide 15 · Telusuri kebutuhan ke kode dan tes
 
 | Pembicara | Kebutuhan dan use case | Implementasi | Bukti tes |
 | --- | --- | --- | --- |
