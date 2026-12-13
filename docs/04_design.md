@@ -237,12 +237,12 @@ For the demo, Yudhistira signs in, verifies Classroom, and publishes `classroom 
 
 | Function | Job | Req |
 | --- | --- | --- |
-| `handleLogin()` / `handleLogout()` | Authenticate demo account and reset session state | R11 |
-| `handleHome()` | Display signed-in student profile and menu | R6 |
+| `Session.login()` / `Session.logout()` | Authenticate demo account and reset session state | R11 |
+| `home` case in `run()` | Display signed-in student profile and menu | R6 |
 | `handleCatalog()` | List courses and sections from sample data | R1 |
-| `handleSelect()` | Validate the submitted codes and mark the draft stale when the ordered selection changes | R2 |
+| `Session.selectCourses()` | Validate the submitted codes and mark the draft stale when the ordered selection changes | R2 |
 | `solvePlan()` | Backtracking solver with overlap check and deterministic order | R3 |
-| `handleSchedule()` | Render enrolled timetable or proposed FRS draft | R7 |
+| `Session.showSchedule()` | Render enrolled timetable or proposed FRS draft | R7 |
 | FRS availability and export handlers | Apply section overrides, recalculate the draft, and export its current rows | R4, R5 |
 | Grades and attendance handlers | Join academic records to the catalog and render the signed-in student's records | R8, R9 |
 | Classroom command and verification handlers | Verify the current session, route to the role's view, and validate publications | R10, R12, R13 |
