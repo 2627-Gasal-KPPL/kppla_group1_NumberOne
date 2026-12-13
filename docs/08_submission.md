@@ -18,7 +18,7 @@ Check the following paths after the four pull requests land on `staging`.
 ## Local verification
 
 - A clean clone of the evaluator repository at `5e5f210` passed the launch, test, and sample workflow checks. A separate clean clone passed the same checks with the updated README.
-- A fresh local clone of the combined candidate passed `go run ./src`, `go test -count=1 ./...`, and `go vet ./...`. The bundled demo reproduced the FRS swap and export and the lecturer-to-student Classroom handoff. The Windows run used Go 1.25.1. The PowerPoint and PDF each have 13 slides.
+- A fresh local clone of the combined candidate passed `go run ./src`, `go test -count=1 ./...`, and `go vet ./...`. The bundled demo reproduced the FRS swap and export and the lecturer-to-student Classroom handoff. The Windows run used Go 1.25.1. The PowerPoint and PDF were checked in PowerPoint.
 - GitHub commit attribution confirms contributions from [Boyeep](https://github.com/Boyeep) and [Yep-Py](https://github.com/Yep-Py) in both sprints. Boyeep contributed Sprint 1 [demo sign-in](https://github.com/2627-Gasal-KPPL/kppla_group1_NumberOne/pull/12) and Sprint 2 [student Classroom](https://github.com/2627-Gasal-KPPL/kppla_group1_NumberOne/pull/48). Yep-Py contributed Sprint 1 [conflict-free scheduling](https://github.com/2627-Gasal-KPPL/kppla_group1_NumberOne/pull/21) and Sprint 2 [lecturer Classroom](https://github.com/2627-Gasal-KPPL/kppla_group1_NumberOne/pull/44).
 
 ## Pending handoff
