@@ -2,14 +2,6 @@
 
 Buka [PowerPoint](slides.pptx) atau [PDF](slides.pdf), lalu jalankan `go run ./src` dari root repository. Gunakan akun dan passphrase demo dari [README](../README.md). Gunakan nama file yang belum ada jika ekspor akan ditampilkan.
 
-| Waktu | Pembicara | Bagian |
-| --- | --- | --- |
-| 0:00 sampai 2:45 | Boy | Slide 1 sampai 7. Perkenalkan proyek, fitur tiap peran, dan tabel UC01 sampai UC13. Hubungkan kebutuhan R1 sampai R13 dengan tabel use case. |
-| 2:45 sampai 3:45 | Yudhistira | Slide 8 dan 9. Jelaskan kenapa tim memakai Go, memisahkan logika per fitur, dan menyimpan tugas dalam satu proses CLI. |
-| 3:45 sampai 5:15 | Yudhistira | Slide 10. Tunjukkan input salah dan perubahan dua kelas di draft FRS. |
-| 5:15 sampai 7:00 | Boy dan Yudhistira | Slide 11. Yudhistira menerbitkan tugas sebagai dosen. Boy membuka tugas sebagai mahasiswa di CLI yang sama. |
-| 7:00 sampai 8:30 | Boy dan Yudhistira | Slide 12 sampai 15. Tunjukkan hasil tes, alur tiket ke PR, dan satu contoh kontribusi dari masing-masing akun. |
-
 ## Slide 10 · Simulasi FRS
 
 1. Login sebagai `Boy`, lalu jalankan perintah berikut.
