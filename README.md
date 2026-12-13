@@ -2,6 +2,8 @@
 
 myITS-v2 is a Go terminal application for demonstrating student and lecturer workflows with fictional academic data.
 
+For the final presentation, open the [PowerPoint](docs/slides.pptx), [PDF](docs/slides.pdf), or [demo script](docs/07_demo.md).
+
 ## Team members
 
 | NRP        | Name                        |
