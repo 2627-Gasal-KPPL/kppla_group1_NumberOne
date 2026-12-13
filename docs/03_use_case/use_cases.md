@@ -44,11 +44,11 @@ The Student and Lecturer are fictional accounts. Both roles sign in before using
 
 - **Actor** Student
 - **Requirement** R4
-- **Precondition** The student is signed in and knows the section code.
+- **Precondition** The student is signed in and has planned `EF234304 EF234305` with the bundled catalog.
 
-1. The student runs `frs close BD-A` to simulate a full section.
+1. The student runs `frs close EF234304-A` to simulate a full section.
 2. The CLI marks the section closed and recalculates the current FRS draft if one exists.
-3. It lists which courses changed sections and times. The student can use `frs reopen BD-A` to restore the option.
+3. The CLI reports that Teori Graf moved from `EF234304-A` to `EF234304-B` and Matematika Diskrit moved from `EF234305-B` to `EF234305-A`. The student can run `frs reopen EF234304-A` to restore the original options.
 
 **Alternate flow** An unknown code or repeated state change gets a clear message. If no combination works after a valid closure, the existing draft becomes invalid.
 
